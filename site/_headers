@@ -1,0 +1,11 @@
+# Response headers for static files (Cloudflare Pages reads this file).
+# Need:   the moderation page must not be framed, indexed, cached or able to load anything but its own files.
+# Input:  requests for /admin/ and the files next to it.
+# Output: the headers below on those responses. The API under /admin/api/ sets its own.
+/admin/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; form-action 'none'; frame-ancestors 'none'; base-uri 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: same-origin
+  Cache-Control: no-store

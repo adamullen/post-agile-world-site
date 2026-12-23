@@ -35,7 +35,10 @@ forwards to the domain.
 - `functions/api/` – the server half of reader comments, run by Cloudflare Pages Functions:
   `comments.js` (read and post comments), `votes.js` (thumbs up and down),
   `moderate.js` (the approval page opened from the comment emails).
+- `functions/admin/api/` – the requests of the moderation page; all logic is in `server/admin.js`.
+- `site/admin/` – the moderation page itself (shell, script, styles); `site/_headers` sets its security headers.
 - `server/lib.js` – code the functions share (cleaning input, spam checks, signing, the email notice).
+- `server/admin.js` – sign-in (passkeys, one-time links, Google) and roles for the moderation page.
 - `server/schema.sql` – the tables of the comments database (Cloudflare D1).
 - `worker/mailer.js` – the small Worker that sends the comment emails.
 - `make.sh` – runs the whole chain and checks the page scripts parse.
@@ -80,13 +83,19 @@ How it runs:
    - Both also carry an `X-Postagile-Tag` header. Gmail filters on the sender address turn the
      tags into labels (`from:comments@postagile.net`, `from:quarantine@postagile.net`).
    - If the commenter left an email address it is the Reply-To, and it is never sent to browsers.
-4. The email links to `/api/moderate`, signed with `MOD_SECRET`: publish, remove, or reply in
-   public as the author. With `MODERATION=open` comments are public at once and the link is for
-   removing or answering them; with `MODERATION=hold` (what the code does when the variable is
-   missing) nothing is public before it is published from the email.
-   The live site runs `open` (Adam's choice, 23 December 2026); preview deployments run `hold`.
-   Quarantined comments are never public until published by hand.
-5. A passage is stored as its text plus about 40 characters before and after, so highlights
+4. A new comment is shown to everyone at once with a "Waiting for approval" badge. It is
+   approved by hand (badge gone) or automatically 48 hours after it was posted, whichever comes
+   first (Adam's rule, 23 December 2026; `AUTO_APPROVE_HOURS` changes the 48). Removing it takes
+   it off the site. Suspected spam is quarantined: hidden, and never approved automatically.
+   The other mode, `hold`, hides new comments until someone approves them and approves nothing
+   automatically; switch on the moderation page (Settings) or with `MODERATION=hold`.
+   The rule lives in `server/lib.js` (`moderationMode`, `settle`).
+5. Each email links to `/api/moderate`, signed with `MOD_SECRET`: approve, remove, or reply in
+   public as the author, without signing in. Everything else is on the moderation page, `/admin/`
+   (next section).
+6. A comment also stores the random id the reader's browser sends with its votes (`reader`), so
+   that a reader's comments and votes can be counted together. It is never sent to browsers.
+7. A passage is stored as its text plus about 40 characters before and after, so highlights
    survive edits elsewhere in the chapter. If the passage itself is reworded, its comments stay
    listed under the chapter title and its votes are hidden.
 
@@ -98,7 +107,7 @@ Cloudflare setup (account-side, not created by a push):
 | D1 database | `postagile-comments-preview` | preview deployments, binding `DB` |
 | Worker | `postagile-mailer` (`worker/mailer.js`, bindings `EMAIL` send_email and `TO_ADDRESS`) | service binding `MAILER` |
 | Turnstile widget | `postagile.net comments` | `TURNSTILE_SITEKEY`, `TURNSTILE_SECRET` |
-| Pages variables | `MOD_SECRET`, `MODERATION` (`open` in production, `hold` in preview), `MAIL_DOMAIN`, `ENV_LABEL` (preview only) | the functions |
+| Pages variables | `MOD_SECRET`, `MODERATION` (unset or `badge`; `hold` hides new comments), `AUTO_APPROVE_HOURS` (optional, default 48), `MAIL_DOMAIN`, `ENV_LABEL` (preview only), `GOOGLE_CLIENT_ID` (turns Google sign-in on), `OIDC_EXTRA` (optional) | the functions |
 
 The functions deploy with the site on every push (Pages reads `functions/` at the repository
 root). The mailer Worker and the database tables do not: after changing `worker/mailer.js`
@@ -108,6 +117,52 @@ and rebuild; stored comments stay in the database.
 
 Local test: `npx wrangler pages dev site` from a folder with a `wrangler.toml` that binds a
 local D1 database as `DB` and sets `MOD_SECRET`; without `MAILER` no email is sent.
+
+## Moderation page
+
+Need: Adam asked for a private page to moderate, answer and delete comments, signed in with a
+passkey or his Google login, and then for more moderators who sign in with federated logins and
+hold fewer rights than he does.
+
+Where: `https://www.postagile.net/admin/`. The page is `site/admin/` (static shell, script,
+styles; `site/_headers` keeps it out of frames, search engines and caches). Its requests go to
+`/admin/api/*` (`functions/admin/api/[[path]].js`, all logic in `server/admin.js`).
+
+Who may sign in (authentication):
+
+- **Passkey.** Anyone on the list adds one after their first sign-in; only the public key is stored.
+- **One-time link.** "Email the owner a sign-in link" writes to the owner's inbox through the
+  mailer Worker, which cannot write to anyone else (at most 3 an hour, 8 a day). An admin can
+  make a setup link for another person and hand it over; it works once, within 48 hours.
+- **Federated login.** With `GOOGLE_CLIENT_ID` set, "Sign in with Google" appears. Google returns
+  a signed ID token to the page; `server/admin.js` checks the signature against Google's
+  published keys, then the audience, issuer, expiry and one-time nonce, and signs in the active
+  person whose email matches the verified address. No client secret is used or stored. The
+  OAuth client (type "Web application") needs these redirect URIs: `https://www.postagile.net/admin/`
+  and `https://postagile.net/admin/`. Another OpenID Connect provider that can return an ID
+  token to the page is one entry in `OIDC_EXTRA`
+  (`[{"id","name","clientId","authorize","jwks","issuers":[…]}]`).
+
+What each role may do (authorization, `CAN` in `server/admin.js`):
+
+| | Admin | Moderator |
+|---|---|---|
+| See comments, votes | yes | yes |
+| Approve, remove, restore | yes | yes (not the author's own replies) |
+| Reply in public | as the author (owner) or under their name | under their name, tagged "Moderator" |
+| See commenters' email addresses | yes | no |
+| Edit staff replies, delete for good | yes | no |
+| Change settings, manage people, read the log | yes | no |
+
+The person with id `owner` is the site owner: always an admin, cannot be removed or locked out.
+Every change is written to `admin_log` with who made it. Sessions last 30 days (24 hours after a
+link) in an HttpOnly, SameSite=Strict cookie; only a hash of it is stored.
+
+Setup: the tables are at the end of `server/schema.sql` (run it on both D1 databases after a
+change). To switch the page off, delete `functions/admin/` and `site/admin/`.
+
+Local test: as for comments; add a `[[services]]` binding `MAILER` to see the sign-in mail, and
+an `OIDC_EXTRA` entry pointing at a test provider to try a federated sign-in.
 
 ## Reader badges
 

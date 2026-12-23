@@ -86,6 +86,25 @@ history, including the work done before the repository existed.
   `votes.js` and `moderate.js`; `server/lib.js` and `server/schema.sql`; `worker/mailer.js`;
   the "Reader comments" section of the README. On the live site comments are public at once
   (Adam's choice, `MODERATION=open`); suspected spam is quarantined until published by hand.
+- **Waiting badge and 48-hour approval.** Need: Adam asked that a comment waiting for approval
+  is shown to all readers with a "Waiting for approval" badge, and that it counts as approved
+  after 48 hours unless he decides first. Input: his screenshot of the old sender-only notice.
+  Output: `server/lib.js` (`moderationMode`, `settle`), `functions/api/comments.js` (waiting
+  comments are listed with `waiting: 1`; the 48 hours are applied when the list is read and
+  then written down), the badge in `build/comments.js` and `comments.css`. Suspected spam stays
+  hidden and is never approved automatically. This replaces the earlier `MODERATION=open`.
+- **Moderation page with sign-in and roles.** Need: Adam asked for a private page to moderate,
+  answer and delete comments with his Google login or a passkey, then for an authentication
+  and authorization framework with federated logins so that more moderators can manage the
+  community with fewer rights than an admin. Input: the comment tables; a Google OAuth client
+  id once it exists. Output: `site/admin/` (page), `site/_headers`, `functions/admin/api/`,
+  `server/admin.js` (passkeys, one-time links, OpenID Connect sign-in, the roles admin and
+  moderator, people management, action log), new tables at the end of `server/schema.sql`, the
+  "Moderation page" section of the README. Moderator replies show a "Moderator" tag on the site.
+- **Reader id on comments.** Need: the participation badges (built in their own thread) have to
+  know which browser wrote a comment; until now only votes carried that. Output: column
+  `comments.reader`, sent by `build/comments.js` with each comment and never returned;
+  `data-c="<comment id>"` on each comment in the panel.
 - **Reader badges (the public half).** Need: Adam asked for a badge system for readers who take
   part, kept apart from this repository so that the rules cannot be read here and gamed. Input:
   the id each browser already keeps for its thumbs; a private badge service bound to the Pages
