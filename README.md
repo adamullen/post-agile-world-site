@@ -26,7 +26,15 @@ forwards to the domain.
 - `build/responsive.py` – phone and tablet rules.
 - `build/links.py` – the "In the book" links from every page to the exact book section.
 - `build/signal.py` – the Signal design system (paper, ink, one orange block per page,
-  Archivo + Inter). It runs last; drop it from `make.sh` to get the navy look back.
+  Archivo + Inter). Drop it from `make.sh` to get the navy look back.
+- `build/comments.py` – adds reader comments and thumbs to the page: it injects
+  `build/comments.css` and `build/comments.js` and the invitations. Runs after `signal.py`.
+- `functions/api/` – the server half of reader comments, run by Cloudflare Pages Functions:
+  `comments.js` (read and post comments), `votes.js` (thumbs up and down),
+  `moderate.js` (the approval page opened from the comment emails).
+- `server/lib.js` – code the functions share (cleaning input, spam checks, signing, the email notice).
+- `server/schema.sql` – the tables of the comments database (Cloudflare D1).
+- `worker/mailer.js` – the small Worker that sends the comment emails.
 - `make.sh` – runs the whole chain and checks the page scripts parse.
 - `CHANGELOG.md` – every change with its need, input and output, back to the first version.
 
@@ -48,6 +56,53 @@ The site is served at https://www.postagile.net from the `site` folder; Cloudfla
 on every push to `main`, so a push is a publish. The claude.ai artifact above now serves `site/moved.html`, a forwarding page that
 sends visitors of the old address on to www.postagile.net, keeping any #hash deep link. It is
 no longer a mirror of the site.
+
+## Reader comments
+
+Need: visitors can highlight a passage of the book, give it a thumbs up or down and comment on it
+in public, in the manner of Medium's highlights; every comment reaches the author's Gmail with a
+tag he can sort and quarantine by.
+
+How it runs:
+
+1. In the reader, selecting text shows a small toolbar (thumbs up, thumbs down, Comment). Passages
+   with votes or comments stay highlighted for everyone; clicking one opens a panel with the
+   thumbs, the comments and a reply form (`build/comments.js`).
+2. `POST /api/votes` stores a thumb. One vote per browser and passage, rate-limited per network.
+   Votes need no approval and send no email.
+3. `POST /api/comments` stores a comment in D1 and emails the author through `worker/mailer.js`.
+   - Normal comment: sender `comments@postagile.net`, subject starts `[postagile-comment]`.
+   - Suspected spam (several links, spam wording, repeated text): stored as quarantined, sender
+     `quarantine@postagile.net`, subject starts `[postagile-quarantine]`.
+   - Both also carry an `X-Postagile-Tag` header. Gmail filters on the sender address turn the
+     tags into labels (`from:comments@postagile.net`, `from:quarantine@postagile.net`).
+   - If the commenter left an email address it is the Reply-To, and it is never sent to browsers.
+4. The email links to `/api/moderate`, signed with `MOD_SECRET`: publish, remove, or reply in
+   public as the author. With `MODERATION=hold` (the default) nothing is public before that;
+   with `MODERATION=open` comments are public at once and the link is for removing them.
+   Quarantined comments are never public until published by hand.
+5. A passage is stored as its text plus about 40 characters before and after, so highlights
+   survive edits elsewhere in the chapter. If the passage itself is reworded, its comments stay
+   listed under the chapter title and its votes are hidden.
+
+Cloudflare setup (account-side, not created by a push):
+
+| What | Name | Used by |
+|---|---|---|
+| D1 database | `postagile-comments` | production, binding `DB` |
+| D1 database | `postagile-comments-preview` | preview deployments, binding `DB` |
+| Worker | `postagile-mailer` (`worker/mailer.js`, bindings `EMAIL` send_email and `TO_ADDRESS`) | service binding `MAILER` |
+| Turnstile widget | `postagile.net comments` | `TURNSTILE_SITEKEY`, `TURNSTILE_SECRET` |
+| Pages variables | `MOD_SECRET`, `MODERATION`, `MAIL_DOMAIN`, `ENV_LABEL` (preview only) | the functions |
+
+The functions deploy with the site on every push (Pages reads `functions/` at the repository
+root). The mailer Worker and the database tables do not: after changing `worker/mailer.js`
+upload it again, and after changing `server/schema.sql` run the new statements on both
+databases. To switch comments off, remove the `python3 build/comments.py` line from `make.sh`
+and rebuild; stored comments stay in the database.
+
+Local test: `npx wrangler pages dev site` from a folder with a `wrangler.toml` that binds a
+local D1 database as `DB` and sets `MOD_SECRET`; without `MAILER` no email is sent.
 
 ## Revert the restyle
 

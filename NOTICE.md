@@ -12,3 +12,6 @@ translating, or republishing it elsewhere needs the author's written permission.
 The build scripts and the site's page code (markup, styles and scripts, apart
 from the words they display) are open under the MIT License, see `LICENSE`.
 Reusing the code for a different site is welcome; reusing the words is not.
+
+The three icons in the comment toolbar (thumbs up, thumbs down, speech bubble) are from
+Feather (https://feathericons.com), © Cole Bemis, MIT License.
