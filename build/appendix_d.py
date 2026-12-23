@@ -166,6 +166,12 @@ SECTIONS = [
  "The eight errors and the eight steps. Good for the vocabulary everyone in the room already shares. Where the book disagrees: Kotter’s urgency was a substitute for evidence, and evidence just got cheap, so the transition chapter replaces manufactured urgency with staged proof."),
 ("Gharajedaghi, Jamshid. <i>Systems Thinking: Managing Chaos and Complexity</i>. 3rd ed. Morgan Kaufmann, 2011.",
  "The multi-minded sociocultural system, organized by default or by design, and successive approximation as the method. Good as the theoretical spine of Chapter 13: you are not rearranging a machine. The book is an application of his method to one kind of organization, and owes him its sequence."),
+("Toffler, Alvin. <i>Future Shock</i>. Random House, 1970.",
+ "Chapter 18 has the three verbs, learn, unlearn and relearn, and Herbert Gerjuoy’s line about tomorrow’s illiterate, which the internet has since welded onto Toffler’s name as a single sentence. Good as the reminder that the unlearning problem was diagnosed before most of today’s machinery was built. Weak as a source of method: Toffler describes the symptom and leaves the treatment to the reader."),
+("Hedberg, Bo. “How Organizations Learn and Unlearn.” In Nystrom and Starbuck (eds.), <i>Handbook of Organizational Design</i>, vol. 1. Oxford University Press, 1981.",
+ "The chapter that gave organizational unlearning its name. Good for the mechanism the Introduction leans on: knowledge is stored in procedures and structures, which outlive the people who wrote them, so an organization has to discard before it can absorb. Dense and academic; the book takes one idea from it and leaves the taxonomy behind."),
+("Bonchek, Mark. “Why the Problem with Learning Is Unlearning.” <i>Harvard Business Review</i>, November 2016.",
+ "The short, readable version of the same point for individuals: learning adds to a mental model, unlearning steps outside it. Good as a one-page handout before a transition kickoff. Whether unlearning is a distinct cognitive process is contested in the psychology literature; this book uses the word for the organizational act of retiring machinery, which is observable either way."),
 ]),
 ("Tools named in Appendix B", [
 ("Enola (enola-labs); log4brains; Glean; promptfoo; Langfuse; Granola.",

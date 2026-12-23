@@ -250,7 +250,7 @@ footer{background:var(--paper);border-top:var(--border-thin) solid var(--ink)}
 .rbody i{font-style:italic}
 .rbody a.fnref{display:inline-block;min-width:1.5em;margin-left:2px;padding:0 3px;background:var(--paper-shade);color:var(--ink);font-size:12px;font-weight:700;line-height:1.5;text-align:center;text-decoration:none;vertical-align:super;border-radius:0}
 .rbody a.fnref:hover,.rbody a.fnref.open{background:var(--signal);color:var(--on-signal)}
-.rbody p a:not(.fnref){color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.rbody p a:not(.fnref):hover,.rbody p a:not(.fnref):focus-visible{background:var(--signal);color:var(--on-signal)}
+.rbody :is(p,li,blockquote,td) a:not(.fnref,.back){color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.rbody :is(p,li,blockquote,td) a:not(.fnref,.back):hover,.rbody :is(p,li,blockquote,td) a:not(.fnref,.back):focus-visible{background:var(--signal);color:var(--on-signal)}
 .rbody .fnpop{background:var(--paper-shade);border:0;border-left:var(--border-heavy) solid var(--ink);padding:var(--space-3) var(--space-4);font-size:15px;line-height:1.5;margin:-.4em 0 1.2em;border-radius:0;color:var(--ink-soft);max-width:var(--measure);overflow-wrap:anywhere}
 .rbody .fnpop b{color:var(--ink);margin-right:6px}
 .rbody .fnpop a{color:var(--ink)}

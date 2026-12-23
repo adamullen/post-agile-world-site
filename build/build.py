@@ -7,9 +7,29 @@ blocks=d['blocks']; foot={f['num']:f['html'] for f in d['foot']}
 
 def linkify(h):
     return re.sub(r'(?<!["\'>])(https?://[^\s<]+?)([).,;\]]*)(?=\s|$|<)',lambda m:f'<a href="{m.group(1)}" rel="noopener" target="_blank">{m.group(1)}</a>{m.group(2)}',h)
+# ---- inline source links: the phrase before a note marker links to the note's URL ----
+import importlib.util as _ilu
+_spec=_ilu.spec_from_file_location('anchors',_os.path.join(_BK,'anchors.py')); _anch=_ilu.module_from_spec(_spec); _spec.loader.exec_module(_anch)
+ANCH={str(k):v for k,v in _anch.ANCH.items()}; ANCHURL={str(k):v for k,v in _anch.URL.items()}
+_URLRE=re.compile(r'https?://[^\s<>"\)\]]+')
+_linked=set(); _missed=[]
+def inline_links(h):
+    out=h
+    for m in reversed(list(re.finditer(r'<sup data-fn="(\d+)">\d+</sup>',h))):
+        n=m.group(1)
+        if n not in ANCH: continue
+        url=ANCHURL.get(n) or (_URLRE.findall(foot.get(n,'')) or [None])[0]
+        if not url: _missed.append((n,'no url')); continue
+        ph=ANCH[n]; i=out.rfind(ph,0,m.start()) if m.start()<=len(out) else -1
+        if i<0 or '<a ' in out[i:m.start()]: _missed.append((n,ph)); continue
+        out=out[:i]+'<a class="srcx" href="%s" target="_blank" rel="noopener">%s</a>'%(html.escape(url,quote=True),ph)+out[i+len(ph):]
+        _linked.add(n)
+    return out
+
 def tidy(h):
     h=re.sub(r'<(i|b)> ',r' <\1>',h); h=re.sub(r' </(i|b)>',r'</\1> ',h)
     h=re.sub(r'<(i|b)></\1>','',h); h=re.sub(r'\s+',' ',h).strip()
+    h=inline_links(h)
     h=re.sub(r'<sup data-fn="(\d+)">\d+</sup>',r'<a class="fnref" href="#book-fn-\1" id="book-ref-\1" aria-label="Note \1">\1</a>',h)
     return h
 
@@ -146,3 +166,5 @@ print(len(fragment), 'bytes;', len(order), 'sections')
 
 import json as _j
 _j.dump({'sections':SECT,'titles':{o['id']:(o['kicker'],o['title']) for o in order}},open(_os.path.join(_BK,'sections.json'),'w'),ensure_ascii=False,indent=0)
+print('inline links:',len(_linked),'missed:',_missed)
+if _missed: raise SystemExit('inline link anchors not found: '+str(_missed))

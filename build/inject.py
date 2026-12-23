@@ -39,6 +39,7 @@ css='''/* READ-CSS */
 .rbody i{font-style:italic}
 .rbody a.fnref{color:#c2185b;text-decoration:none;font-weight:700;font-size:.68em;vertical-align:super;line-height:0;padding:0 1px;border-radius:3px}
 .rbody a.fnref:hover,.rbody a.fnref.open{background:#fde2ec}
+.rbody a.srcx{color:inherit;text-decoration:underline;text-decoration-color:#c2185b;text-underline-offset:3px}.rbody a.srcx:hover{background:#fde2ec}
 .rbody .fnpop{background:#fff;border:1px solid #d9d2c5;border-left:3px solid var(--pink);padding:12px 16px;font-size:15px;line-height:1.5;margin:-.4em 0 1.2em;border-radius:8px;color:#2b4461;max-width:70ch;overflow-wrap:anywhere}
 .rbody .fnpop b{color:#c2185b;margin-right:6px}
 .rbody .fnpop a{color:#0a2540}
@@ -88,7 +89,7 @@ cta='''  <div class="band">
       <div class="card">
         <span class="tag">Reading order</span>
         <p style="margin:0 0 10px">Introduction · Part I The argument · Part II Structure · Part III Function · Part IV Process · Part V Scale and refusals · Epilogue · Appendices A to C</p>
-        <p class="muted" style="margin:0">Fifteen chapters, three interludes between the parts, and 157 notes.</p>
+        <p class="muted" style="margin:0">Fifteen chapters, three interludes between the parts, and 161 notes.</p>
       </div>
     </div>
   </div>
