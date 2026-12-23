@@ -71,4 +71,10 @@ history, including the work done before the repository existed.
   a canonical URL and a refreshed meta description in `site/base.html`. Passage deep links
   (`#book-ch3-s2`, `#book-fn-12`) were already stable and shareable. The passage comment and
   vote feature is built in its own thread and lands as its own commits.
+- **Phone width fix in the reader.** Need: at 500px and below the page laid out 600px wide, so
+  phones showed it zoomed out (reported by the comments thread). Input: measurement at 360px:
+  three-column book tables were not becoming cards (only four-column ones did), and the
+  previous/next chapter links inherited the top nav's no-wrap rule. Output: on phones every
+  book table becomes cards, table wrappers can scroll instead of widening the page, and
+  chapter links wrap; page width at 360px is now 360px on every view checked.
 

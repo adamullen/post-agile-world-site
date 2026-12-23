@@ -59,7 +59,7 @@ css='''/* READ-CSS */
 .rbody .notes ol{padding-left:2.2em;margin:0}.rbody .notes li{margin-bottom:.55em;overflow-wrap:anywhere;scroll-margin-top:90px}
 .rbody .notes li:target{background:#fde2ec}
 .rbody .notes a{color:#0a2540}.rbody .notes a.back{text-decoration:none;color:#c2185b;margin-left:4px}
-.rbody .tscroll{margin:20px 0 30px}
+.rbody .tscroll{margin:20px 0 30px;overflow-x:auto;max-width:100%}
 .rbody table.bt{width:100%;min-width:0;border-collapse:collapse;font-size:15px;line-height:1.45;max-width:70ch}
 .rbody table.bt.wide{max-width:none}
 .bt th{text-align:left;font-weight:600;color:#0a2540;border-bottom:2px solid #0a2540;padding:8px 12px 8px 0;vertical-align:bottom}
