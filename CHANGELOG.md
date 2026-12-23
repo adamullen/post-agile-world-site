@@ -65,3 +65,10 @@ history, including the work done before the repository existed.
 - **Documentation standard.** Need: Adam asked that the repository itself explain the need,
   input and output of each change, retroactively too. Output: this file; a docblock at the top
   of every script and of `make.sh`; commit messages keep carrying the same.
+- **Link previews for LinkedIn.** Need: Adam will invite readers from LinkedIn posts; a shared
+  link should render a proper card and land on the passage. Input: the Signal look and the
+  Introduction's first line. Output: `site/og.png` (1200×630), Open Graph and Twitter card tags,
+  a canonical URL and a refreshed meta description in `site/base.html`. Passage deep links
+  (`#book-ch3-s2`, `#book-fn-12`) were already stable and shareable. The passage comment and
+  vote feature is built in its own thread and lands as its own commits.
+

@@ -10,6 +10,7 @@ forwards to the domain.
 - `site/index.html` – the built site, the file that gets published. Do not hand-edit; rebuild it.
 - `site/base.html` – the site without the reader: pages, assessment, toolkit, 4·40·400, about.
   Edit this for anything outside the book text.
+- `site/og.png` – the link-preview image (Open Graph) that LinkedIn and others show for shared links.
 - `site/moved.html` – the forwarding page served at the old claude.ai artifact address.
 - `site/index.navy.html` – the look before the Signal restyle (December 2026), kept so the
   restyle can be reverted by publishing this file as is.
