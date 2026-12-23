@@ -84,4 +84,5 @@ history, including the work done before the repository existed.
   database, a mailer Worker and a Turnstile widget on the account. Output: `build/comments.py`
   (with `comments.css` and `comments.js`) as the last build step; `functions/api/comments.js`,
   `votes.js` and `moderate.js`; `server/lib.js` and `server/schema.sql`; `worker/mailer.js`;
-  the "Reader comments" section of the README. Comments are held until approved from the email.
+  the "Reader comments" section of the README. On the live site comments are public at once
+  (Adam's choice, `MODERATION=open`); suspected spam is quarantined until published by hand.

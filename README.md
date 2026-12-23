@@ -78,8 +78,10 @@ How it runs:
      tags into labels (`from:comments@postagile.net`, `from:quarantine@postagile.net`).
    - If the commenter left an email address it is the Reply-To, and it is never sent to browsers.
 4. The email links to `/api/moderate`, signed with `MOD_SECRET`: publish, remove, or reply in
-   public as the author. With `MODERATION=hold` (the default) nothing is public before that;
-   with `MODERATION=open` comments are public at once and the link is for removing them.
+   public as the author. With `MODERATION=open` comments are public at once and the link is for
+   removing or answering them; with `MODERATION=hold` (what the code does when the variable is
+   missing) nothing is public before it is published from the email.
+   The live site runs `open` (Adam's choice, 23 December 2026); preview deployments run `hold`.
    Quarantined comments are never public until published by hand.
 5. A passage is stored as its text plus about 40 characters before and after, so highlights
    survive edits elsewhere in the chapter. If the passage itself is reworded, its comments stay
@@ -93,7 +95,7 @@ Cloudflare setup (account-side, not created by a push):
 | D1 database | `postagile-comments-preview` | preview deployments, binding `DB` |
 | Worker | `postagile-mailer` (`worker/mailer.js`, bindings `EMAIL` send_email and `TO_ADDRESS`) | service binding `MAILER` |
 | Turnstile widget | `postagile.net comments` | `TURNSTILE_SITEKEY`, `TURNSTILE_SECRET` |
-| Pages variables | `MOD_SECRET`, `MODERATION`, `MAIL_DOMAIN`, `ENV_LABEL` (preview only) | the functions |
+| Pages variables | `MOD_SECRET`, `MODERATION` (`open` in production, `hold` in preview), `MAIL_DOMAIN`, `ENV_LABEL` (preview only) | the functions |
 
 The functions deploy with the site on every push (Pages reads `functions/` at the repository
 root). The mailer Worker and the database tables do not: after changing `worker/mailer.js`
