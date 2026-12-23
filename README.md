@@ -1,15 +1,16 @@
 # Working in a Post-Agile World: the site
 
-Static, single-file website for the book *Working in a Post-Agile World* by Adam Mullen.
-This repository is the authoritative source. The published copy is a claude.ai artifact
-(https://claude.ai/artifact/EvSRAs6uB9jAsEjimRNGKf); it is always published from
-`site/index.html` as committed here.
+Static, single-file website for the book *Working in a Post-Agile World* by Adam Mullen,
+served at https://www.postagile.net. This repository is the authoritative source. The
+old claude.ai artifact address (https://claude.ai/artifact/EvSRAs6uB9jAsEjimRNGKf) now
+forwards to the domain.
 
 ## Layout
 
 - `site/index.html` – the built site, the file that gets published. Do not hand-edit; rebuild it.
 - `site/base.html` – the site without the reader: pages, assessment, toolkit, 4·40·400, about.
   Edit this for anything outside the book text.
+- `site/moved.html` – the forwarding page served at the old claude.ai artifact address.
 - `site/index.navy.html` – the look before the Signal restyle (December 2026), kept so the
   restyle can be reverted by publishing this file as is.
 - `build/ex.py` – extracts the manuscript PDF into `build/book.json` (needs `pymupdf`;
@@ -39,8 +40,9 @@ the same inputs give a byte-identical `site/index.html`.
 ## Publish
 
 The site is served at https://www.postagile.net from the `site` folder; Cloudflare redeploys it
-on every push to `main`, so a push is a publish. The claude.ai artifact above is a mirror and is
-republished from the same `site/index.html` after each push.
+on every push to `main`, so a push is a publish. The claude.ai artifact above now serves `site/moved.html`, a forwarding page that
+sends visitors of the old address on to www.postagile.net, keeping any #hash deep link. It is
+no longer a mirror of the site.
 
 ## Revert the restyle
 

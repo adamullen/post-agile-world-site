@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Working in a Post-Agile World</title>
+<meta name="claude:search" content="Forwarding page for the Working in a Post-Agile World website, which has moved to www.postagile.net. Shows one message and a button that opens the same page or book chapter on the new address. Paper background, black type, one orange block.">
+<meta name="theme-color" content="#fafaf7">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fafaf7;--ink:#111;--soft:#44443f;--signal:#ff4a1c;--hair:#d4d4cd}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{min-height:100vh;display:flex;flex-direction:column;justify-content:center;max-width:760px;margin:0 auto;padding:48px 24px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Archivo,sans-serif;font-weight:900;font-size:22px;margin-bottom:48px}.logo:before{content:"";width:22px;height:22px;background:var(--signal)}
+h1{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(34px,7vw,60px);line-height:.98;letter-spacing:-.03em;margin:0 0 24px}
+.mark{background:var(--signal);padding:0 .1em .04em;margin:0 -.1em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+p{font-size:19px;line-height:1.5;color:var(--soft);margin:0 0 16px;max-width:60ch}
+.btn{display:inline-block;margin-top:16px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:700;font-size:17px;padding:16px 26px;min-height:44px}.btn:hover{background:var(--signal);color:var(--ink)}.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.url{font-size:15px;color:var(--soft);margin-top:28px;padding-top:20px;border-top:1px solid var(--hair);word-break:break-all}.url a{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo">Post-Agile</div>
+  <h1>This site has moved to <span class="mark">postagile.net</span></h1>
+  <p><em>Working in a Post-Agile World</em> now lives at its own address. Everything here, the argument, the readiness assessment, the toolkit and the complete book, is there, and the link below keeps the page or chapter you were sent to.</p>
+  <a class="btn" id="go" href="https://www.postagile.net/">Continue to www.postagile.net</a>
+  <p class="url">New address: <a id="plain" href="https://www.postagile.net/">https://www.postagile.net/</a></p>
+</main>
+<script>
+(function(){
+  var base='https://www.postagile.net/';
+  function target(){var h=location.hash||'';return /^#[A-Za-z0-9-]*$/.test(h)?base+h:base;}
+  function apply(){var t=target();document.getElementById('go').href=t;var p=document.getElementById('plain');p.href=t;p.textContent=t;}
+  apply();addEventListener('hashchange',apply);
+  try{if(window.top&&window.top!==window){window.top.location.replace(target());}else{location.replace(target());}}catch(e){}
+})();
+</script>
+</body>
+</html>
