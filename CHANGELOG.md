@@ -86,3 +86,12 @@ history, including the work done before the repository existed.
   `votes.js` and `moderate.js`; `server/lib.js` and `server/schema.sql`; `worker/mailer.js`;
   the "Reader comments" section of the README. On the live site comments are public at once
   (Adam's choice, `MODERATION=open`); suspected spam is quarantined until published by hand.
+- **Reader badges (the public half).** Need: Adam asked for a badge system for readers who take
+  part, kept apart from this repository so that the rules cannot be read here and gamed. Input:
+  the id each browser already keeps for its thumbs; a private badge service bound to the Pages
+  project as `BADGES`. Output: `functions/api/badges.js`, a pass-through to that service;
+  `build/badges.py` (with `badges.css` and `badges.js`) as the last build step, which draws a
+  "Your badges" line under the invitation in the reader, a panel of earned and still-to-earn
+  badges, a notice for a new badge and small marks after commenters' names; the "Reader badges"
+  section of the README. Which badges exist, their names and how they are earned come from the
+  service and are not in this repository. Without the binding nothing shows.

@@ -29,6 +29,9 @@ forwards to the domain.
   Archivo + Inter). Drop it from `make.sh` to get the navy look back.
 - `build/comments.py` – adds reader comments and thumbs to the page: it injects
   `build/comments.css` and `build/comments.js` and the invitations. Runs after `signal.py`.
+- `build/badges.py` – adds reader badges to the page: it injects `build/badges.css` and
+  `build/badges.js`. Runs after `comments.py`. Drawing code only, see "Reader badges".
+- `functions/api/badges.js` – the door to the private badge service; it passes requests through.
 - `functions/api/` – the server half of reader comments, run by Cloudflare Pages Functions:
   `comments.js` (read and post comments), `votes.js` (thumbs up and down),
   `moderate.js` (the approval page opened from the comment emails).
@@ -105,6 +108,33 @@ and rebuild; stored comments stay in the database.
 
 Local test: `npx wrangler pages dev site` from a folder with a `wrangler.toml` that binds a
 local D1 database as `DB` and sets `MOD_SECRET`; without `MAILER` no email is sent.
+
+## Reader badges
+
+Need: readers who take part (thumbs, comments, replies) earn badges, shown to them and next to
+their name on their comments. The badge system is kept apart from this repository on purpose:
+if the rules could be read here, they could be played to.
+
+What is here is the public half only:
+
+- `build/badges.js` and `build/badges.css` draw what the service returns: a "Your badges" line
+  under the invitation in the reader, a panel, a notice for a new badge, and small marks after
+  commenters' names. The script knows a handful of shapes and three colour tiers, nothing else.
+- `functions/api/badges.js` passes `GET /api/badges` to the service through the Pages service
+  binding `BADGES` and returns its answer.
+
+What is not here: which badges exist, what they are called, how they are earned, and the checks
+against gaming. That is a private Worker with its own database, in a private repository. A reader
+is the id their browser already keeps for thumbs (`pa-voter` in localStorage); comments carry the
+same id to the server, and it is never sent to other browsers.
+
+| What | Name | Used by |
+|---|---|---|
+| Service binding | `BADGES` (the private Worker; a separate one for preview deployments) | `functions/api/badges.js` |
+
+Without the binding, or when the service does not answer, the page shows no badges and
+everything else works as before. To switch badges off, remove the binding, or remove the
+`python3 build/badges.py` line from `make.sh` and rebuild.
 
 ## Revert the restyle
 

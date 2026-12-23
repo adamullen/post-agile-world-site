@@ -9,7 +9,8 @@
 #        base.html copied to index.html -> inject.py (adds the reader) ->
 #        responsive.py (phone/tablet rules) -> links.py ("In the book" links) ->
 #        signal.py (Signal restyle; drop this line to get the navy look) ->
-#        comments.py (reader comments: highlights, the comment panel, the invitations).
+#        comments.py (reader comments: highlights, the comment panel, the invitations) ->
+#        badges.py (reader badges: the drawing code only; the rules are in a private service).
 set -e
 cd "$(dirname "$0")"
 python3 build/fixes.py
@@ -20,6 +21,7 @@ python3 build/responsive.py
 python3 build/links.py
 python3 build/signal.py
 python3 build/comments.py
+python3 build/badges.py
 node -e '
 const fs=require("fs");const h=fs.readFileSync("site/index.html","utf8");
 const re=/<script>([\s\S]*?)<\/script>/g;let m,n=0;while((m=re.exec(h))){new Function(m[1]);n++}
