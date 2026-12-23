@@ -77,4 +77,11 @@ history, including the work done before the repository existed.
   previous/next chapter links inherited the top nav's no-wrap rule. Output: on phones every
   book table becomes cards, table wrappers can scroll instead of widening the page, and
   chapter links wrap; page width at 360px is now 360px on every view checked.
-
+- **Reader comments and thumbs on passages.** Need: Adam asked that visitors can highlight
+  passages and comment on them in public, each comment reaching his Gmail with a tag for sorting
+  and quarantining; then for thumbs up and down on highlighted text in the manner of Medium, ready
+  for readers arriving from his LinkedIn posts. Input: the reader's text selection; a Cloudflare D1
+  database, a mailer Worker and a Turnstile widget on the account. Output: `build/comments.py`
+  (with `comments.css` and `comments.js`) as the last build step; `functions/api/comments.js`,
+  `votes.js` and `moderate.js`; `server/lib.js` and `server/schema.sql`; `worker/mailer.js`;
+  the "Reader comments" section of the README. Comments are held until approved from the email.
