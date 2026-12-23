@@ -1,7 +1,8 @@
 // Shared code for the comment functions (functions/api/*.js).
 //
 // Need:   the three functions clean reader input, sign moderation links and send the email
-//         notice in the same way; this file is the one place for that.
+//         notice in the same way; this file is the one place for that. It also holds the rule
+//         for when a waiting comment counts as approved (moderationMode, settle).
 // Input:  the request's fields and the bindings listed below.
 // Output: helpers (clean, suspicion, hmac, modToken, verifyTurnstile …) and notify(), which
 //         builds the tagged email for a comment and hands it to the mailer Worker.
@@ -12,8 +13,11 @@
 //   MOD_SECRET         secret that signs the moderation links in the emails
 //   TURNSTILE_SITEKEY  public Turnstile key; with TURNSTILE_SECRET it turns the human check on
 //   TURNSTILE_SECRET   secret Turnstile key
-//   MODERATION         "hold" (default): a comment is public only after it is approved from its email
-//                      "open": a comment is public at once and the email carries a Remove link
+//   MODERATION         how a new comment is treated (the moderation page can override it, table settings):
+//                      anything but "hold" (default): shown to everyone at once with a "Waiting for
+//                      approval" badge and approved automatically after AUTO_APPROVE_HOURS
+//                      "hold": hidden until someone approves it; nothing is approved automatically
+//   AUTO_APPROVE_HOURS hours a waiting comment keeps its badge before it counts as approved (default 48)
 //   AUTHOR_NAME        name shown on the author's own replies (default "Adam Mullen")
 //   MAIL_DOMAIN        domain the notices are sent from (default "postagile.net")
 //   ENV_LABEL          e.g. "preview"; added to the subject so test mail is easy to tell apart
@@ -69,6 +73,27 @@ export function suspicion({ name, body }) {
   return flags;
 }
 
+// Adam's rule (2026-12-23): a new comment is visible to everyone with a "Waiting for approval"
+// badge, and it is approved automatically after 48 hours unless someone decided before then.
+// "badge" is that rule; "hold" hides new comments until they are approved.
+export async function moderationMode(env) {
+  try {
+    const r = await env.DB.prepare("SELECT value FROM settings WHERE key = 'moderation'").first();
+    if (r && (r.value === 'badge' || r.value === 'hold')) return r.value;
+  } catch { /* table not created yet: fall back to the variable */ }
+  return env.MODERATION === 'hold' ? 'hold' : 'badge';
+}
+export const autoHours = (env) => { const n = Number(env.AUTO_APPROVE_HOURS); return n > 0 && n <= 720 ? n : 48; };
+export const autoCutoff = (env, at = Date.now()) => new Date(at - autoHours(env) * 3600e3).toISOString();
+// Writes the automatic approvals down: waiting comments older than the limit become public.
+// Suspected spam (quarantined) is never approved this way.
+export async function settle(env) {
+  if ((await moderationMode(env)) !== 'badge') return 0;
+  const r = await env.DB.prepare("UPDATE comments SET status = 'public', decided_at = ? WHERE status = 'pending' AND created_at <= ?")
+    .bind(new Date().toISOString(), autoCutoff(env)).run();
+  return (r.meta && r.meta.changes) || 0;
+}
+
 export const modToken = (env, id) => hmac(env.MOD_SECRET, 'mod:' + id);
 export const queueToken = (env) => hmac(env.MOD_SECRET, 'queue');
 
@@ -106,13 +131,16 @@ export async function notify(env, origin, c) {
     modUrl = `${origin}/api/moderate?id=${c.id}&t=${await modToken(env, c.id)}`;
     queueUrl = `${origin}/api/moderate?queue=1&t=${await queueToken(env)}`;
   }
+  const hours = autoHours(env);
   const state =
     c.status === 'quarantined'
-      ? `Held back and not public. Reason: ${c.flags}.`
+      ? `Held back as suspected spam and not on the site. Reason: ${c.flags}. It is never approved automatically.`
       : c.status === 'public'
-      ? 'Already public on the site.'
-      : 'Waiting for you. It is not public until you publish it.';
-  const action = c.status === 'public' ? 'Reply in public or remove it' : 'Publish, reply or remove it';
+      ? 'Approved and on the site.'
+      : c.shown
+      ? `On the site now with a "Waiting for approval" badge. It is approved automatically ${hours} hours after it was posted unless someone approves or removes it first.`
+      : 'Waiting for you. It is not on the site until it is approved.';
+  const action = c.status === 'public' ? 'Reply in public or remove it' : 'Approve, reply or remove it';
   const subject = `${label}${T.subject} ${c.name} ${isReply ? 'replied' : 'commented'} on ${where}`;
 
   const text = [
@@ -128,6 +156,7 @@ export async function notify(env, origin, c) {
     c.email ? `Their email (not shown on the site): ${c.email}. Replying to this message writes to them directly.` : 'They left no email address.',
     modUrl ? `${action}: ${modUrl}` : '',
     queueUrl ? `Everything waiting: ${queueUrl}` : '',
+    `The moderation page: ${origin}/admin/`,
     '',
     `Tag: ${T.subject.slice(1, -1)}`,
   ].filter((l) => l !== null).join('\n');
@@ -140,7 +169,7 @@ export async function notify(env, origin, c) {
 <p style="margin:0 0 18px;white-space:pre-wrap">${esc(c.body)}</p>
 ${modUrl ? `<p style="margin:0 0 10px"><a href="${esc(modUrl)}" style="${btn}">${esc(action)}</a></p>` : ''}
 <p style="margin:0 0 6px;color:#5c5c57;font-size:14px">${c.email ? `Their email, not shown on the site: <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>. Replying to this message writes to them directly.` : 'They left no email address.'}</p>
-${queueUrl ? `<p style="margin:0 0 6px;color:#5c5c57;font-size:14px"><a href="${esc(queueUrl)}" style="color:#5c5c57">Everything waiting</a></p>` : ''}
+<p style="margin:0 0 6px;color:#5c5c57;font-size:14px">${queueUrl ? `<a href="${esc(queueUrl)}" style="color:#5c5c57">Everything waiting</a> · ` : ''}<a href="${esc(origin)}/admin/" style="color:#5c5c57">The moderation page</a></p>
 <p style="margin:14px 0 0;color:#5c5c57;font-size:12px">Tag: ${esc(T.subject.slice(1, -1))}</p>
 </div>`;
 
