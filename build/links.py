@@ -126,6 +126,7 @@ rep1("${f.map(([a,b])=>`<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join('')}</ul>","
 rep1("$('#toc').innerHTML=toc.map(s=>`<div><h3>${esc(s.p)}</h3>${s.c.map(([n,t,d])=>`<div class=\"ch ${n==='i'?'int':''}\">${n==='i'?'<div class=\"n\">Seam</div>':''}<div style=\"grid-column:${n==='i'?'2':'1 / -1'}\"><b>${esc(t)}</b><p>${esc(d)}</p></div>",
      "let il=0;$('#toc').innerHTML=toc.map(s=>`<div><h3>${esc(s.p)}</h3>${s.c.map(([n,t,d])=>`<div class=\"ch ${n==='i'?'int':''}\">${n==='i'?'<div class=\"n\">Seam</div>':''}<div style=\"grid-column:${n==='i'?'2':'1 / -1'}\"><b>${esc(t)}</b><p>${esc(d)}</p><p style=\"margin:0\"><a class=\"src tocsrc\" href=\"#book-${n==='i'?'interlude-'+(++il):'ch'+n}\">Read ${n==='i'?'the interlude':'chapter '+n} →</a></p></div>")
 # static HTML: home
+sub1(r'(alignment comes before autonomy\.</strong></p>)',lambda m:m.group(1)+esc_src(['intro'],'tight'))
 sub1(r'(conversion gap\.</p>)',lambda m:m.group(1)+esc_src(['ch1-s4','ch2-s1'],'tight'))
 sub1(r'(<h2>The constraint moved\. The machinery did not\.</h2>\s*<p class="lead">.*?</p>)',lambda m:m.group(1)+esc_src(['ch1-s2','ch1-s3']))
 sub1(r'(<h2>Same first question, different weight</h2>\s*<p class="lead">.*?</p>)',lambda m:m.group(1)+esc_src(['ch3-s1','ch3-s2','ch3-s4']))
