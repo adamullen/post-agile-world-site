@@ -1,6 +1,7 @@
 // The moderation page, opened from the links in the comment emails.
 //
-// Need:   the site owner has to approve, remove and answer comments without an account or a login.
+// Need:   the site owner has to approve, remove and answer a comment straight from its email,
+//         without signing in. The full moderation page with sign-in and roles is /admin/ (server/admin.js).
 // Input:  a link from a comment email (id and signature in the address), then the page's own buttons.
 // Output: an HTML page; a button changes the comment's status in D1 or adds the author's public reply.
 //
@@ -39,7 +40,7 @@ li{margin:0 0 10px}
 const denied = () => page('Not available', '<p class="k">Comments</p><h1>This link does not work</h1><p>Open the link from the comment email again. If it still fails, the signing secret was changed after that email was sent.</p>', 403);
 const when = (iso) => String(iso || '').replace('T', ' ').slice(0, 16) + ' UTC';
 const STATE = { pending: 'waiting', public: 'public', quarantined: 'quarantined', removed: 'removed' };
-const DONE = { publish: 'Published. It is now on the site.', remove: 'Removed. It is no longer on the site.', reply: 'Your reply is on the site.', empty: 'Write a reply first.' };
+const DONE = { publish: 'Approved. It is on the site without the badge.', remove: 'Removed. It is no longer on the site.', reply: 'Your reply is on the site.', empty: 'Write a reply first.' };
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB || !env.MOD_SECRET) return page('Not set up', '<h1>Moderation is not set up</h1>', 503);
@@ -81,16 +82,16 @@ ${done ? `<p class="note">${esc(done)}</p>` : ''}
 <blockquote>${esc(c.quote)}</blockquote>
 <div class="c this"><p>${esc(c.body)}</p><p class="m">${when(c.created_at)}${c.email ? ` · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a> (not shown on the site)` : ' · no email left'}${c.flags ? ` · held because: ${esc(c.flags)}` : ''}</p></div>
 <form method="post" action="/api/moderate" class="row">${hidden}
-${c.status !== 'public' ? '<button name="action" value="publish">Publish on the site</button>' : ''}
+${c.status !== 'public' ? '<button name="action" value="publish">Approve</button>' : ''}
 ${c.status !== 'removed' ? `<button class="sec" name="action" value="remove">${c.status === 'public' ? 'Remove from the site' : 'Remove'}</button>` : ''}
 </form>
-${c.status === 'public' ? `<p><a href="${esc(site)}">See it on the site</a></p>` : ''}
+<p>${c.status === 'public' || c.status === 'pending' ? `<a href="${esc(site)}">See it on the site</a> · ` : ''}<a href="/admin/">The moderation page</a></p>
 ${others.length ? `<h2>The rest of the thread</h2>${others.map((x) => `<div class="c"><p>${esc(x.body)}</p><p class="m"><b>${esc(x.name)}</b>${x.author ? ' · author' : ''} · ${when(x.created_at)} <span class="st ${x.status}">${STATE[x.status]}</span></p></div>`).join('')}` : ''}
 <h2>Reply in public</h2>
 <form method="post" action="/api/moderate">${hidden}
 <label for="body">Your reply, shown on the site as ${esc(env.AUTHOR_NAME || 'Adam Mullen')}, author</label>
 <textarea id="body" name="body" maxlength="${LIMITS.body}"></textarea>
-<button name="action" value="reply">${c.status === 'public' ? 'Post the reply' : 'Publish the comment and post the reply'}</button>
+<button name="action" value="reply">${c.status === 'public' ? 'Post the reply' : 'Approve the comment and post the reply'}</button>
 </form>`
   );
 }

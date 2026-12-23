@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- The moderation page of postagile.net.
+     Need:   Adam asked for a private page to approve, answer, remove and delete reader comments,
+             with sign-in by passkey or federated login and with moderators who hold fewer rights.
+     Input:  the signed-in person's clicks; everything else comes from /admin/api/ (server/admin.js).
+     Output: this shell only. admin.js draws the page and admin.css styles it. Nothing here is
+             secret: without a session the API returns nothing but the sign-in choices. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Moderation · Post-Agile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><span class="sq"></span>Post-Agile</a><span class="where">Moderation</span><span class="me" id="me"></span></header>
+<main id="app"><p class="quiet">Loading…</p></main>
+<noscript><p class="quiet">This page needs JavaScript.</p></noscript>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

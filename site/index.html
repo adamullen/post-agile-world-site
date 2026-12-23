@@ -415,6 +415,7 @@ footer{background:var(--paper);border-top:var(--border-thin) solid var(--ink)}
 .cm-by{font-size:14px;color:var(--caption,#5c5c57);margin-bottom:4px!important}.cm-by b{color:var(--ink,#111)}
 .cm-tag{display:inline-block;padding:3px 6px;background:var(--ink,#111);color:var(--on-ink,#fafaf7);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.2;vertical-align:1px}
 .cm-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.cm-tag.wait{background:transparent;color:var(--ink,#111);border:2px solid var(--ink,#111);padding:2px 6px;margin-right:6px;vertical-align:0}
 .cm-wait,.cm-fine{font-size:13.5px;line-height:1.45;color:var(--caption,#5c5c57);margin:8px 0 0;max-width:none}
 .cm-fine a{color:inherit}
 .cm-acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4,20px);margin:0 0 var(--space-4,20px)}
@@ -1847,14 +1848,16 @@ if(mb&&mn){const setOpen=o=>{mn.classList.toggle('open',o);mb.setAttribute('aria
            follows Medium's highlights: select text, a small dark toolbar appears at the selection,
            and passages other readers marked stay highlighted for everyone.
    Input:  the reader's text selection inside a chapter of the reader (#v-read .rbody .chap);
-           GET /api/comments (public comments, vote totals per passage, and two settings: Turnstile
-           key, moderation mode); ?comment=<thread id> in the address, to open one thread directly.
+           GET /api/comments (visible comments, vote totals per passage, and the settings: Turnstile
+           key, moderation mode, hours until a waiting comment counts as approved); ?comment=<thread id> in the address, to open one thread directly.
    Output: <mark class="cmk"> highlights over the passages with votes or comments, each followed by
            a small badge with the counts; a count under each chapter title; a panel to vote, read
            and write; POST /api/votes for a thumb and POST /api/comments for a comment or reply.
            A passage is stored as its text plus a little text before and after it, so a highlight
            survives edits elsewhere in the chapter. Kept in this browser's localStorage and shown
-           to this reader only: comments sent but not approved yet, and which way this reader voted.
+           to this reader only: comments of theirs that are hidden for now, and which way this reader
+           voted. A new comment is shown to everyone with a "Waiting for approval" badge until it is
+           approved (Adam's rule, 23 December 2026); each comment's <li> carries data-c="<comment id>".
    Injected into the page script by build/comments.py. */
 (()=>{
 const rb=document.querySelector('#v-read .rbody');if(!rb)return;
@@ -1873,7 +1876,7 @@ const pkey=t=>t.chapter+'\n'+t.quote;
 const tally=new Map();     /* chapter + quote -> {chapter,quote,prefix,suffix,up,down} */
 const myVote=t=>ls.get(MYV,{})[pkey(t)]||0;
 const counts=t=>tally.get(pkey(t))||{up:0,down:0};
-let cfg={turnstile:null,moderation:'hold'},ready=false,busy=false,pub=[];
+let cfg={turnstile:null,moderation:'hold',hours:48},ready=false,busy=false,pub=[];
 const threads=new Map();   /* passage id -> {id,chapter,quote,prefix,suffix,items,pos,pending}; the id is the first comment's id, or v<n> for a passage with votes only */
 
 /* ---- a chapter as one run of text, with every character mapped back to its text node ---- */
@@ -1921,7 +1924,7 @@ const mine=()=>{const now=Date.now(),ids=new Set(pub.map(c=>c.id));
 const build=()=>{threads.clear();
  const add=(c,pending)=>{let t=threads.get(c.thread);
   if(!t){if(c.thread!==c.id)return;t={id:c.id,chapter:c.chapter,quote:c.quote,prefix:c.prefix||'',suffix:c.suffix||'',items:[],pos:-1,pending:!!pending};threads.set(t.id,t);}
-  t.items.push({id:c.id,name:c.name,body:c.body,author:!!c.author,at:c.at,pending:!!pending});};
+  t.items.push({id:c.id,name:c.name,body:c.body,author:+c.author||0,at:c.at,pending:!!pending,waiting:!!c.waiting});};
  pub.filter(c=>c.thread===c.id).forEach(c=>add(c));pub.filter(c=>c.thread!==c.id).forEach(c=>add(c));
  const own=mine();own.filter(c=>c.thread===c.id).forEach(c=>add(c,true));own.filter(c=>c.thread!==c.id).forEach(c=>add(c,true));
  const seen=new Set([...threads.values()].map(pkey));let i=0;
@@ -1958,8 +1961,9 @@ const close=()=>{if(panel.hidden)return;panel.hidden=true;panel.innerHTML='';unp
 const open=(html,from)=>{if(panel.hidden)back=from||document.activeElement;
  panel.innerHTML='<div class="cm-head"><span class="cm-k">Comments</span><button type="button" class="cm-x">Close</button></div>'+html;
  panel.hidden=false;panel.scrollTop=0;};
-const itemHtml=c=>'<li class="cm-item'+(c.author?' by-author':'')+(c.pending?' pend':'')+'"><p class="cm-by"><b>'+h(c.name)+'</b>'+(c.author?' <span class="cm-tag">Author</span>':'')+(c.at?' · '+day(c.at):'')+'</p><p class="cm-body">'+h(c.body)+'</p>'+(c.pending?'<p class="cm-wait">Waiting for approval. Only you can see this for now.</p>':'')+'</li>';
-const fine=()=>(cfg.moderation==='open'?'Your name and comment appear on this page right away.':'Your name and comment appear on this page once the author has approved them.')+' Your email is never shown. It is only there so the author can write back. To have a comment taken down, write to <a href="mailto:adam@postagile.net">adam@postagile.net</a>.';
+const WAIT='<span class="cm-tag wait">Waiting for approval</span>';
+const itemHtml=c=>'<li class="cm-item'+(c.author===1?' by-author':'')+(c.pending||c.waiting?' pend':'')+'" data-c="'+h(c.id)+'"><p class="cm-by"><b>'+h(c.name)+'</b>'+(c.author===1?' <span class="cm-tag">Author</span>':c.author?' <span class="cm-tag">Moderator</span>':'')+(c.at?' · '+day(c.at):'')+'</p><p class="cm-body">'+h(c.body)+'</p>'+(c.pending?'<p class="cm-wait">'+WAIT+' Only you can see this for now.</p>':c.waiting?'<p class="cm-wait">'+WAIT+'</p>':'')+'</li>';
+const fine=()=>(cfg.moderation==='badge'?'Your name and comment appear on this page right away, marked as waiting for approval until the author has looked at them.':'Your name and comment appear on this page once the author has approved them.')+' Your email is never shown. It is only there so the author can write back. To have a comment taken down, write to <a href="mailto:adam@postagile.net">adam@postagile.net</a>.';
 const formHtml=label=>{const who=ls.get(WHO,{});
  return '<form class="cm-form" novalidate><label>'+label+'<textarea name="body" rows="5" maxlength="3000" required></textarea></label>'
  +'<label>Name<input name="name" maxlength="60" autocomplete="name" required value="'+h(who.name||'')+'"></label>'
@@ -1988,7 +1992,8 @@ const viewThread=(id,from)=>{const t=threads.get(id);if(!t)return;
  lit(id);panel.querySelector('.cm-x').focus({preventScroll:true});};
 const byKey=a=>[...threads.values()].find(t=>t.chapter===a.chapter&&t.quote===a.quote);
 /* a thumb: a is a passage {chapter,quote,prefix,suffix}; the same thumb twice takes the vote back */
-const vote=(a,val,say)=>{let who=ls.get(VID,'');if(!/^[a-f0-9]{16}$/.test(who)){who=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');ls.set(VID,who);}
+const reader=()=>{let who=ls.get(VID,'');if(!/^[a-f0-9]{16}$/.test(who)){who=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');ls.set(VID,who);}return who;};
+const vote=(a,val,say)=>{const who=reader();
  const k=pkey(a),value=myVote(a)===val?0:val;
  return fetch(VOTES,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chapter:a.chapter,quote:a.quote,prefix:a.prefix,suffix:a.suffix,value,voter:who})})
   .then(r=>r.json().then(d=>({ok:r.ok,d})).catch(()=>({ok:false,d:{}})))
@@ -2013,7 +2018,7 @@ const send=form=>{const msg=form.querySelector('.cm-msg'),btn=form.querySelector
  if(f('name').length<2){say('Add your name.',1);form.elements.name.focus();return;}
  if(!tid&&!a){say('Select a passage in the book first.',1);return;}
  if(cfg.turnstile&&!form._tok){say('Still checking that you are a person. Try again in a moment.',1);return;}
- const data={name:f('name'),email:f('email'),body:f('body'),website:form.elements.website.value,turnstile:form._tok||''};
+ const data={name:f('name'),email:f('email'),body:f('body'),website:form.elements.website.value,turnstile:form._tok||'',reader:reader()};
  if(tid)data.thread=tid;else{const k=a.ch.querySelector('.ck'),h2=a.ch.querySelector('h2');
   Object.assign(data,{chapter:a.chapter,place:((k?k.textContent+': ':'')+(h2?h2.textContent:'')).slice(0,160),quote:a.quote,prefix:a.prefix,suffix:a.suffix});}
  btn.disabled=true;say('Sending…');
@@ -2026,7 +2031,7 @@ const send=form=>{const msg=form.querySelector('.cm-msg'),btn=form.querySelector
    const t=tid?threads.get(tid):null;
    const rec={id:d.id,thread:tid||d.id,chapter:t?t.chapter:data.chapter,quote:t?t.quote:data.quote,prefix:t?t.prefix:data.prefix,suffix:t?t.suffix:data.suffix,name:data.name,body:data.body,at:d.at||new Date().toISOString()};
    const after=()=>{unpaint('mark.cmk.draft');draft=null;render();viewThread(rec.thread);};
-   if(d.status==='public'){pub.push(rec);after();}else{ls.set(MINE,ls.get(MINE,[]).concat(rec));after();}})
+   if(d.status==='waiting'){rec.waiting=1;pub.push(rec);after();}else if(d.status==='public'){pub.push(rec);after();}else{ls.set(MINE,ls.get(MINE,[]).concat(rec));after();}})
   .catch(()=>{btn.disabled=false;say('That did not go through. Check your connection and try again.',1);});};
 
 panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
