@@ -114,3 +114,21 @@ history, including the work done before the repository existed.
   badges, a notice for a new badge and small marks after commenters' names; the "Reader badges"
   section of the README. Which badges exist, their names and how they are earned come from the
   service and are not in this repository. Without the binding nothing shows.
+  Problem space: a reward has to be seen where the reader is and when it is earned; this
+  repository is public and its script is shipped to every visitor, so nothing here may say what a
+  badge means; readers have no accounts; the book must keep working when the badge service does
+  not; the comments script belongs to other work and must not be edited for this.
+  Approach: the page draws from data only (a name, one line, one of eight shapes, one of three
+  tiers), so a new badge needs no change here; the reader is the id the browser already keeps
+  for thumbs, read and never created by the badge script; `/api/badges` is a door with nothing
+  behind it, connected to the private Worker by a Cloudflare service binding, so that Worker
+  needs no web address; every failure turns into "show no badges"; the marks next to names are
+  added from outside the comments panel, found by `data-c` and re-added after each redraw.
+- **Comments at length in the badge files.** Need: Adam asked (23 Dec) for verbose comments that
+  set out the problem space and the approach followed, retroactively and for every edit from now
+  on, without a record of discarded attempts. Input: the four badge files as merged so far.
+  Output: each file's docblock gains "Problem space" and "Approach"; each block of code in
+  `build/badges.js`, `build/badges.css`, `build/badges.py` and `functions/api/badges.js` carries
+  its own problem and approach; the README states the rule; `site/index.html` rebuilt (it carries
+  the script and styles with their comments). No code changed: with the comments stripped, the
+  four files are identical to the previous commit.

@@ -47,6 +47,14 @@ forwards to the domain.
 Each script opens with a docblock stating its need, input and output; commit messages
 describe each change the same way.
 
+From 23 December 2026 every edit is also commented at length (Adam's rule): the file's docblock
+adds a "Problem space" (what makes this part hard, what it has to hold up against) and an
+"Approach" (what the code does about each point, and why), and each block of code that is not
+obvious carries its own short "Problem" and "Approach". Comments describe the approach that is
+in the code; they are not a history of what was tried. Commit messages and `CHANGELOG.md`
+entries follow the same form. The badge files (`build/badges.*`, `functions/api/badges.js`) are
+written this way throughout.
+
 ## Build
 
 ```
