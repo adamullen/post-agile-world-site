@@ -1,7 +1,18 @@
+"""links.py: "In the book" links from every site section to the exact book section.
+
+Need:   each concept on the site should point to where the book argues it, so
+        readers can go from a card, a question or a template to the chapter.
+Input:  site/index.html after responsive.py, build/sections.json (from build.py).
+        The maps at the top (IDEASRC, QSRC, TSRC, PRSRC, PARTSRC) name the book
+        section for each idea card, assessment question, template, principle and
+        4/40/400 rung; static page sections are matched by their heading.
+Output: site/index.html with the link rows and the deep-link scroll fix (an
+        instant jump when switching views, smooth scrolling inside the reader).
+Fails:  if a heading it expects is no longer present.
+"""
 import os as _os
 _BK=_os.path.dirname(_os.path.abspath(__file__))
 _SITE=_os.environ.get('SITE_OUT',_os.path.join(_BK,'..','site','index.html'))
-# links.py: add "In the book" source links from every site section to the reader. Run after responsive.py.
 import json,re,sys
 P=_SITE
 s=open(P).read()

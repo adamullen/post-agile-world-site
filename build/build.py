@@ -1,3 +1,17 @@
+"""build.py: render the corrected book as the HTML fragment the site embeds.
+
+Need:   the reader view needs chapter sections with stable ids (for deep links
+        and the "In the book" links), note markers that open popovers, a notes
+        list after each chapter, tables that become cards on phones, and, since
+        2026-12-23, inline source links on the phrase before each note marker.
+Input:  build/book2.json (from fixes.py), build/anchors.py (note number to
+        anchor phrase, plus URL overrides).
+Output: build/fragment.html (the reader markup) and build/sections.json (section
+        titles per chapter, used by links.py to label links). Both generated.
+Fails:  if an anchor phrase in anchors.py no longer occurs before its marker.
+Ids:    chapters are book-<id> (book-ch3, book-interlude-1, book-appendix-b),
+        sections book-<id>-s<n>, notes book-fn-<n>, markers book-ref-<n>.
+"""
 import os as _os
 _BK=_os.path.dirname(_os.path.abspath(__file__))
 _SITE=_os.environ.get('SITE_OUT',_os.path.join(_BK,'..','site','index.html'))

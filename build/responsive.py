@@ -1,3 +1,11 @@
+"""responsive.py: phone and tablet rules.
+
+Need:   the site was designed desktop-first; under 900px the navigation becomes
+        a Menu button with a dropdown, under 760px buttons go full width and
+        the 4/40/400 matrix and the book tables become stacked cards.
+Input:  site/index.html after inject.py.
+Output: site/index.html with the responsive CSS and the menu script added.
+"""
 import os as _os
 _BK=_os.path.dirname(_os.path.abspath(__file__))
 _SITE=_os.environ.get('SITE_OUT',_os.path.join(_BK,'..','site','index.html'))

@@ -1,5 +1,14 @@
-# Inline source links in the book text. Key: final note number; value: the phrase just before the note marker
-# that gets linked to the note's first URL (or to URL[n] when given). Keep a phrase exact to the text, or build.py warns.
+"""anchors.py: which phrase in the text links to each note's source.
+
+Need:   Adam asked (2026-12-23) for source URLs inline in the text as well as in
+        the notes after each section. The phrase is chosen by hand per note so
+        the link sits on the source name, the quoted line or the figure cited.
+Input:  final note numbers (after the Introduction's four notes were added).
+Output: read by build.py, which wraps the last occurrence of the phrase before
+        the marker in a link to the note's first URL, or to URL[n] when set.
+Fails:  build.py stops if a phrase no longer occurs before its marker, so an
+        edit to the book text that breaks an anchor is caught at build time.
+"""
 ANCH={
  1:"seventeen people signed it at a ski lodge in Utah",
  3:"learn, unlearn and relearn",

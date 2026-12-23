@@ -1,5 +1,9 @@
 #!/usr/bin/env sh
-# Rebuild site/index.html from the extracted book text and the site base.
+# make.sh: rebuild site/index.html from the extracted book text and the site base.
+# Need:   one command that reproduces the published file byte for byte.
+# Input:  build/book.json, build/*.py, site/base.html. Needs python3; node only for the script check.
+# Output: site/index.html (committed and deployed), plus the generated build/book2.json,
+#         build/fragment.html and build/sections.json (ignored by git).
 # Steps: fixes.py (book.json -> book2.json: text corrections, Appendix C) ->
 #        build.py (book2.json -> fragment.html, sections.json) ->
 #        base.html copied to index.html -> inject.py (adds the reader) ->

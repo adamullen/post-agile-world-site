@@ -27,6 +27,10 @@ forwards to the domain.
 - `build/signal.py` – the Signal design system (paper, ink, one orange block per page,
   Archivo + Inter). It runs last; drop it from `make.sh` to get the navy look back.
 - `make.sh` – runs the whole chain and checks the page scripts parse.
+- `CHANGELOG.md` – every change with its need, input and output, back to the first version.
+
+Each script opens with a docblock stating its need, input and output; commit messages
+describe each change the same way.
 
 ## Build
 

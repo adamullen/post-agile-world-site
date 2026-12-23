@@ -1,3 +1,13 @@
+"""inject.py: put the rendered book into the site.
+
+Need:   the site is one file; the reader view, its stylesheet and its scripts
+        (contents rail, note popovers, chapter navigation) have to be spliced
+        into the base page.
+Input:  site/index.html, which make.sh has just copied from site/base.html, and
+        build/fragment.html (from build.py).
+Output: site/index.html with the reader view in place and the home-page book
+        card updated (chapter and note counts).
+"""
 import os as _os
 _BK=_os.path.dirname(_os.path.abspath(__file__))
 _SITE=_os.environ.get('SITE_OUT',_os.path.join(_BK,'..','site','index.html'))

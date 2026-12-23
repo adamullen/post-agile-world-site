@@ -1,4 +1,15 @@
-# Appendix D: annotated bibliography, written from the book's notes.
+"""appendix_d.py: the annotated bibliography (Appendix C in the published book).
+
+Need:   the book cites 160-odd sources in its notes; readers asked for a reading
+        list with opinions attached. Written 2026-12-23 from the notes, grouped
+        by the job each source does; each entry says what it is good for and
+        where the book parts company with it. American spelling throughout;
+        quoted titles keep their original spelling.
+Input:  none at build time; this file is the text. fixes.py imports it.
+Output: INTRO (two opening paragraphs) and SECTIONS (list of (heading,
+        [(citation_html, annotation), ...])). The file was named appendix_d
+        before the appendices were re-lettered; the published heading is C.
+"""
 INTRO = [
 "This appendix lists the works the book leans on, grouped by the job they do rather than alphabetically, because a practitioner reaches for a source by problem, not by surname. Each entry says what the work is good for and, where it applies, where this book parts company with it. The notes at the end of each chapter carry the exact citations, page numbers and links; this is the reading list with opinions attached.",
 "Two conventions. Company-reported revenue and headcount figures are listed in their own section with the caveat they deserve: they are the best numbers available, they are not audited, and the book uses them for the shape of the curve, never for the decimal places. And where a source has been contested in the literature, the entry says so, because a book about selection over prediction should not quietly select only the studies that agree with it.",

@@ -1,3 +1,16 @@
+"""ex.py: extract the manuscript PDF into build/book.json.
+
+Need:   the site shows the complete book, so the text has to leave the PDF as
+        structured blocks (headings, paragraphs, lists, tables, slides, notes)
+        rather than as page images.
+Input:  the manuscript PDF, path given as the first argument (default book.pdf).
+        Needs the pymupdf package; english-words is optional and only improves
+        the repair of words the PDF broke across lines.
+Output: build/book.json, a dict with "blocks" (ordered, each with a type, html
+        and the page number it came from) and "foot" (the numbered notes).
+Run:    only when the manuscript changes. book.json is committed so the site
+        builds without the PDF.
+"""
 import pymupdf, re, html, json, collections, sys, os
 doc=pymupdf.open(sys.argv[1] if len(sys.argv)>1 else 'book.pdf')  # path to the manuscript PDF
 WORDS=None

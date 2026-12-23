@@ -1,8 +1,17 @@
+"""signal.py: restyle the built site in the Signal design system.
+
+Need:   Adam chose the Signal theme on 2026-12-23 (paper #fafaf7, ink #111, one
+        orange #ff4a1c block per page, Archivo 900 + Inter, square corners) and
+        asked that it be revertible. It therefore runs last and touches only
+        presentation: it replaces the stylesheet, the wordmark, the hero title
+        markup and a few inline colors.
+Input:  site/index.html after links.py.
+Output: site/index.html in the Signal look. Leave this step out of make.sh (or
+        publish site/index.navy.html) to get the previous navy look back.
+"""
 import os as _os
 _BK=_os.path.dirname(_os.path.abspath(__file__))
 _SITE=_os.environ.get('SITE_OUT',_os.path.join(_BK,'..','site','index.html'))
-# signal.py: restyle the built site in the Signal design system (white paper, black ink, one block of vermilion).
-# Runs last. Leave it out of the build to get the navy look back.
 import re,sys,os
 P=_SITE
 s=open(P).read()

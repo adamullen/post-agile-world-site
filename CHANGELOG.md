@@ -1,0 +1,67 @@
+# Changelog
+
+Every change to the site, with what prompted it (need), what went in (input) and what came
+out (output). Commit messages carry the same for each commit; this file is the readable
+history, including the work done before the repository existed.
+
+## Before the repository (12 to 23 December 2026)
+
+- **Site v1, 12 Dec.** Need: a website about the book's topic, modelled on teamtopologies.com.
+  Input: the manuscript PDF. Output: one static page with hash-routed views (home, argument,
+  key ideas, assessment, toolkit, 4·40·400, about), published as a claude.ai artifact.
+- **Concepts, not promotion, 12 Dec.** Need: Adam wanted the site about the ideas rather than
+  selling the book. Output: book framing and sign-up page removed.
+- **Question flows, 23 Dec.** Need: Adam's framing that "should we build it" sits in both flows
+  and that the old flow's foregone conclusion came from sunk cost and politics, not from agile's
+  philosophy. Output: diagrams and text on the home page reworked; old "should we build it"
+  highlighted like the new "should we scale it".
+- **The whole book on the site, 23 Dec.** Need: Adam asked for the complete book laid out for
+  the screen. Input: PDF extraction (`build/ex.py`). Output: the Read view with contents rail,
+  per-chapter notes, note popovers, tables as tables (cards on phones).
+- **Verification pass and Appendix C, 23 Dec.** Need: remove draft placeholders, verify flagged
+  notes, add the annotated bibliography. Output: notes rewritten after web checks
+  (`build/fixes.py`), Appendix C written (`build/appendix_d.py`), appendices re-lettered A to C.
+- **Responsive, 23 Dec.** Need: phone and tablet use. Output: `build/responsive.py`.
+- **"In the book" links, 23 Dec.** Need: every site section should point to its source section.
+  Output: `build/links.py`; 416 links checked.
+- **Handoff port, 23 Dec.** Need: edits made on the live site from outside the build had to
+  survive rebuilds; Ch 14 matrix labels, 37 broken table words and British spellings fixed.
+  Input: diff of the live page against the build (`build/live_pairs.json`). Output: `fixes.py`
+  stages for all of it.
+- **Chapter 7 tone, 23 Dec.** Need: Adam wanted the roles chapter not to read as disparaging.
+  Output: 11 passages softened in `fixes.py`.
+
+## In the repository
+
+- **e6c05b8 Add the site, its build chain and the Signal restyle.** Need: Adam asked for a
+  restyle he could revert, and for the site to live in his GitHub as the authoritative source.
+  Input: the Signal design system he chose; the build scripts from the container. Output:
+  `site/index.html` in the Signal look, `site/index.navy.html` for a one-step revert,
+  `build/signal.py` as a removable last step, `make.sh`, README.
+- **ae76af4 Add license.** Need: Adam's choice on the decision card. Output: `LICENSE` (MIT for
+  code, all rights reserved for the book text) and `NOTICE.md`.
+- **261fc30, 83ba1a9, 7f7a5f1, 7fd94e0, 33e2ee7, 0387787 Introduction opening.** Need: Adam's
+  draft of a new opening (post-agile as post what "Agile" became, truer to the Manifesto,
+  unlearning as the deciding ability), refined line by line in chat. Input: his messages,
+  edited rather than regenerated. Output: seven new paragraphs before the dot-voting scene in
+  `fixes.py`; "perverted" in bold at his request; "Engineers did not turn on agile. They turned
+  on the thing wearing its name."; the smart-people, adversaries-versus-allies close.
+- **77b61f6 Carry the opening into the home page.** Need: Adam asked for the message in the
+  landing view and the first scrolls. Output: hero leads, stats lead and constraint section in
+  `site/base.html` rewritten; hero links to the Introduction.
+- **b60ab7b Inline source links; 161 notes.** Need: Adam asked for URLs inline in the text as
+  well as references after each section, across the whole book. Input: a hand-picked anchor
+  phrase per note (`build/anchors.py`). Output: 105 inline links; the Introduction's four new
+  notes (Manifesto history, Bonchek, Toffler with the misattribution flagged, Hedberg); all
+  other notes renumbered up by four; Appendix C entries for the three new sources.
+- **7154e29 Home: the price of exploring.** Need: Adam's rewrite of the landing lead's ending.
+  Output: "AI is collapsing the price of exploring…" and the second lead trimmed.
+- **e9b8016 Forward the old artifact address.** Need: links Adam had already shared pointed at
+  the claude.ai artifact; the site now lives at www.postagile.net. Output: `site/moved.html`,
+  published at the old address, forwarding with the #hash kept. The artifact is no longer a
+  mirror.
+- **eae6f75 Contact.** Need: Adam asked for the new adam@postagile.net address on the site.
+  Output: a line on the About page and a link in the footer.
+- **Documentation standard.** Need: Adam asked that the repository itself explain the need,
+  input and output of each change, retroactively too. Output: this file; a docblock at the top
+  of every script and of `make.sh`; commit messages keep carrying the same.

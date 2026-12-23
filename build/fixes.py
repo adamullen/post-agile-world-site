@@ -1,3 +1,17 @@
+"""fixes.py: apply every text correction to the extracted book.
+
+Need:   the published book differs from the PDF: notes rewritten after
+        fact-checking, the annotated bibliography added, edits made on the live
+        site ported back, broken table words repaired, American spelling, the
+        Chapter 7 tone pass, and the new Introduction opening. Keeping them here
+        means a rebuild from book.json reproduces the published text.
+Input:  build/book.json (from ex.py), build/appendix_d.py (Appendix C text),
+        build/live_pairs.json (old/new paragraph pairs from edits made on the
+        live site, 2026-12-23).
+Output: build/book2.json, same shape as book.json. Generated; not committed.
+Edit:   add a new stage at the end for any further book-text change. Every
+        stage checks that its targets were found and stops the build if not.
+"""
 import os as _os
 _BK=_os.path.dirname(_os.path.abspath(__file__))
 _SITE=_os.environ.get('SITE_OUT',_os.path.join(_BK,'..','site','index.html'))
