@@ -190,3 +190,20 @@ for b in d['blocks']:
 if done!=len(CH7): raise SystemExit('ch7 tone: applied %d of %d'%(done,len(CH7)))
 json.dump(d,open(_os.path.join(_BK,'book2.json'),'w'))
 print('ch7 tone edits:',done)
+
+# ---- 2026-12-23: new opening for the Introduction (Adam's draft, edited; placed before the dot-voting scene)
+d=json.load(open(_os.path.join(_BK,'book2.json')))
+OPEN=[
+ "I’m calling this era post-agile, but I want to come clean about the prefix before I lean on it. It is only post the thing that “agile” has become. What this book describes is, I believe, truer to the tenets of the Agile Manifesto than most of what we have practiced in the twenty-five years since seventeen people signed it at a ski lodge in Utah.",
+ "In the past two years, living up to those tenets has stopped being the privilege of a lucky few organizations and become practical, and practicable, for the vast majority of them. The deciding criterion, the one on which you benefit or get left behind, is the ability to unlearn.",
+ "Alvin Toffler saw that coming in 1970. In <i>Future Shock</i> he argued that teaching people how to learn, unlearn and relearn would add a new dimension to education, and he quoted the psychologist Herbert Gerjuoy’s warning that tomorrow’s illiterate would be the person who had not learned how to learn. A decade later Bo Hedberg, writing on how organizations learn, supplied the uncomfortable half of the point: new ways of working need room, the room is made by discarding old ones, and the old ones live on in an organization’s procedures long after the people who wrote them have moved on. Individuals unlearn in months. Organizations, left to themselves, take years.",
+ "That is the hard part this introduction is named for. The tools can be bought in an afternoon. The unlearning cannot, and the best way I know to show what it asks of us is to start in a room full of capable people who had not yet begun.",
+]
+B=d['blocks']; h=[i for i,b in enumerate(B) if b['type']=='h1' and 'Introduction: The Hard Part' in b['html']][0]
+p=next(i for i in range(h+1,h+10) if B[i]['type']=='p')
+assert 'spring morning' in B[p]['html'], B[p]['html'][:80]
+if not any('come clean about the prefix' in b['html'] for b in B[h:p]):
+    pno=B[p].get('pno')
+    B[p:p]=[{'type':'p','html':t,'pno':pno} for t in OPEN]
+json.dump(d,open(_os.path.join(_BK,'book2.json'),'w'))
+print('intro opening: inserted at',p)

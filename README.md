@@ -38,9 +38,9 @@ the same inputs give a byte-identical `site/index.html`.
 
 ## Publish
 
-Publish `site/index.html` as `index.html` of the artifact above. Pull the live copy and
-diff it against `site/index.html` first, in case it was edited outside this repository;
-port any such edit into `build/fixes.py` or `site/base.html` before publishing.
+The site is served at https://www.postagile.net from the `site` folder; Cloudflare redeploys it
+on every push to `main`, so a push is a publish. The claude.ai artifact above is a mirror and is
+republished from the same `site/index.html` after each push.
 
 ## Revert the restyle
 
