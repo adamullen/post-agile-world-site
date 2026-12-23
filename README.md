@@ -45,3 +45,8 @@ port any such edit into `build/fixes.py` or `site/base.html` before publishing.
 ## Revert the restyle
 
 Publish `site/index.navy.html`, or remove the `signal.py` line from `make.sh`, rebuild and publish.
+
+## License
+
+Code (the build scripts and the page markup, styles and scripts) is MIT. The book text
+and all other content are © 2026 Adam Mullen, all rights reserved. See `LICENSE` and `NOTICE.md`.
