@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working in a Post-Agile World</title>
+<meta name="claude:search" content="A concept site on working in a post-agile world: how organizations redesign structure, function and process when AI makes building cheap. Visitors explore the core argument and key ideas, run an interactive readiness assessment, copy artifact templates, and compare playbooks for four, forty and four hundred person organizations. Deep navy pages with sky blue and pink accents, like a framework or field-guide site.">
+<meta name="description" content="AI collapsed the cost of building software. How to redesign structure, function and process for the constraints that remain: verification, judgment and alignment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sea:#0a2540;--deep:#071a2e;--panel:#0f2f50;--line:#1f4468;--sky:#8fd3ff;--pink:#ff5c8a;--ink:#ffffff;--soft:#c3d6ea;--mute:#8aa6c3}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--sea);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+img,svg{max-width:100%}
+h1,h2,h3{font-weight:300;line-height:1.08;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(38px,6vw,68px)}
+h2{font-size:clamp(30px,4vw,48px)}
+h3{font-size:22px;font-weight:600;line-height:1.25}
+p{margin:0 0 1em;max-width:68ch}
+.band{padding-block:clamp(36px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--deep)}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--soft);max-width:62ch}
+.muted{color:var(--mute);font-size:14px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;border:1.5px solid var(--sky);color:var(--ink);text-decoration:none;font-weight:600;font-size:16px;background:transparent;cursor:pointer;font-family:inherit}
+.btn.hot{background:var(--pink);border-color:var(--pink);color:#1a0610}
+.btn:hover{filter:brightness(1.1)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(7,26,46,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:20px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:600;line-height:1.1;font-size:15px}
+.logo svg{flex:none}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;align-items:center}
+nav a{color:var(--soft);text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500}
+nav a[aria-current=page]{color:var(--ink);background:var(--panel)}
+nav a.btn{color:#1a0610;padding:0 18px;min-height:40px;margin-left:6px}
+@media(max-width:820px){nav{width:100%;margin:0;overflow-x:auto;flex-wrap:nowrap}nav a{flex:none}nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.kicker{color:var(--sky);font-weight:600;margin-bottom:14px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+#field{width:100%;aspect-ratio:1/0.86;display:block;border-radius:18px;background:linear-gradient(160deg,#0f3358,#081d33)}
+.figcap{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-top:8px;gap:12px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div{padding:28px 24px 24px 0}
+.stats div+div{padding-left:24px;border-left:1px solid var(--line)}
+.stats b{display:block;font-size:clamp(40px,5vw,64px);font-weight:300;line-height:1;color:var(--sky)}
+.stats b.p{color:var(--pink)}
+.stats span{display:block;margin-top:10px;color:var(--soft)}
+.stats small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+@media(max-width:760px){.stats{grid-template-columns:minmax(0,1fr)}.stats div+div{border-left:0;padding-left:0;border-top:1px solid var(--line)}}
+
+/* grids */
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:860px){.g3,.g2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:14px;padding:26px}
+.card p:last-child{margin-bottom:0}
+.card .tag{color:var(--sky);font-weight:600;font-size:14px;margin-bottom:8px;display:block}
+
+/* constraint shift */
+.shift{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1.4fr);gap:20px;align-items:stretch;margin-top:28px}
+.shift .arrow{display:flex;align-items:center;justify-content:center;color:var(--pink);font-size:36px}
+@media(max-width:760px){.shift{grid-template-columns:minmax(0,1fr)}.shift .arrow{transform:rotate(90deg);height:40px}}
+.old{border:1.5px dashed var(--line);border-radius:14px;padding:24px;color:var(--soft)}
+.old s{color:var(--mute)}
+.new{display:grid;gap:12px}
+.new div{background:var(--panel);border-radius:12px;padding:16px 20px;border-left:4px solid var(--pink)}
+.new b{font-size:19px}
+
+/* order steps */
+.order{display:grid;gap:14px;margin-top:22px}
+.flow{display:grid;gap:8px;align-items:stretch}
+.flow.o{grid-template-columns:minmax(0,4fr) minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,1.4fr)}
+.flow.n{grid-template-columns:minmax(0,1.1fr) minmax(0,2.8fr) minmax(0,1.6fr) minmax(0,1.3fr)}
+.fl{color:var(--soft);font-weight:600;margin:26px 0 10px}
+.flow>div{background:var(--panel);border-radius:10px;padding:14px 16px;line-height:1.3;position:relative}
+.flow b{display:block;font-size:16px;margin-bottom:6px}
+.flow small{display:block;color:var(--soft);font-size:14px}
+.flow .heavy{background:#3a4c63}
+.flow .ghost{background:transparent;border:1.5px dashed var(--line);color:var(--mute)}
+.flow .ghost b{color:var(--mute)}
+.flow .learn{background:#13406a;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.flow .learn>div{background:#1b5287;border-radius:8px;padding:10px 12px}
+.flow .learn>small{grid-column:1/-1}
+.flow .gate{background:var(--pink);color:#1a0610}
+.flow .gate small{color:#3a0a1c}
+.flow .light{background:#13406a}
+@media(max-width:760px){.flow.o,.flow.n{grid-template-columns:minmax(0,1fr)}}
+
+/* trinity */
+.part{border-top:2px solid var(--sky);padding-top:18px}
+.part.f{border-color:var(--pink)}
+.part.pr{border-color:#fff}
+.part ol{padding-left:20px;margin:10px 0 0;color:var(--soft)}
+.part li{margin-bottom:6px}
+
+/* quote */
+blockquote{margin:0;font-size:clamp(26px,3.4vw,42px);font-weight:300;line-height:1.18;max-width:28ch}
+blockquote cite{display:block;font-style:normal;font-size:16px;color:var(--mute);margin-top:18px}
+.quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:40px}
+.quotes p{font-size:20px;line-height:1.35;color:var(--soft);border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:860px){.quotes{grid-template-columns:minmax(0,1fr)}}
+
+/* moves */
+.moves a{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border-radius:14px;padding:22px 24px;transition:transform .15s}
+.moves a:hover{transform:translateY(-2px);background:#13406a}
+.moves b{display:block;font-size:19px;margin-bottom:6px}
+.moves span{color:var(--soft);font-size:15px}
+
+/* chapters */
+.toc{display:grid;gap:34px}
+.toc h3{color:var(--sky);font-weight:600;font-size:15px;margin-bottom:10px}
+.ch{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.ch .n{color:var(--mute);font-size:15px;padding-top:3px}
+.ch b{font-size:19px;font-weight:600;display:block;margin-bottom:4px}
+.ch p{color:var(--soft);margin:0;font-size:16px}
+.ch.int b{color:var(--sky)}
+
+/* ideas */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 26px}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--soft);font:500 15px "Hanken Grotesk",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sky);color:var(--sea);border-color:var(--sky)}
+.search{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--deep);color:var(--ink);font:16px "Hanken Grotesk",sans-serif;width:min(320px,100%)}
+.idea h3{margin-bottom:8px}
+.idea .src{color:var(--mute);font-size:13px;margin-top:12px;display:block}
+
+/* assessment */
+.moveSel{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
+.q{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:18px;padding:18px 0;border-top:1px solid var(--line);align-items:start}
+.q.gating{box-shadow:inset 4px 0 0 var(--pink);padding-left:16px}
+.q b{display:block;font-size:17px;font-weight:600;margin-bottom:4px}
+.q .ev{color:var(--soft);font-size:15px}
+.q .tell{color:var(--mute);font-size:14px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--soft);font:500 14px "Hanken Grotesk",sans-serif;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true][data-v=b]{background:#5a6f86;color:#fff}
+.seg button[aria-pressed=true][data-v=f]{background:var(--pink);color:#1a0610}
+.seg button[aria-pressed=true][data-v=p]{background:var(--sky);color:var(--sea)}
+@media(max-width:820px){.q{grid-template-columns:minmax(0,1fr)}}
+.ptitle{margin-top:34px;color:var(--sky);font-size:15px;font-weight:600}
+.readout{position:sticky;top:90px;background:var(--panel);border-radius:16px;padding:24px}
+.alay{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:980px){.alay{grid-template-columns:minmax(0,1fr)}.readout{position:static}}
+.verdict{font-size:28px;font-weight:300;line-height:1.15;margin:6px 0 14px}
+.verdict.go{color:var(--sky)}.verdict.no{color:var(--pink)}
+.tally{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--deep);margin:10px 0 6px}
+.tally i{display:block;height:100%}
+
+/* toolkit */
+details{background:var(--panel);border-radius:14px;margin-bottom:12px}
+summary{cursor:pointer;padding:20px 24px;font-size:19px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary small{color:var(--mute);font-weight:400;font-size:14px}
+summary:after{content:"+";color:var(--sky);font-size:26px;font-weight:300}
+details[open] summary:after{content:"−"}
+.tbody{padding:0 24px 22px}
+.tbody ul{margin:0 0 14px;padding-left:20px;color:var(--soft)}
+.tbody li{margin-bottom:8px}
+.tbody li b{color:var(--ink)}
+
+/* matrix */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:16px;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px}
+th{font-weight:600;color:var(--sky)}
+td:first-child{color:var(--mute);font-weight:600;width:16%}
+tr.kill td:not(:first-child){color:var(--pink)}
+.rung{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:end;margin:28px 0 36px}
+.rung div{background:var(--panel);border-radius:14px;padding:22px}
+.rung .n{font-size:clamp(48px,7vw,88px);font-weight:300;line-height:1;color:var(--sky)}
+@media(max-width:760px){.rung{grid-template-columns:minmax(0,1fr)}}
+
+/* author */
+.author{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px;align-items:start}
+@media(max-width:860px){.author{grid-template-columns:minmax(0,1fr)}}
+.route{display:flex;flex-wrap:wrap;gap:6px 0;margin:18px 0}
+.route span{color:var(--soft)}
+.route span:not(:last-child):after{content:"→";color:var(--pink);margin:0 10px}
+
+/* updates */
+.sign{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.sign input{flex:1 1 240px;min-height:48px;border-radius:999px;border:1.5px solid var(--line);background:var(--deep);color:var(--ink);padding:0 20px;font:16px "Hanken Grotesk",sans-serif}
+
+footer{background:var(--deep);border-top:1px solid var(--line)}
+.foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.foot a{color:var(--soft);text-decoration:none;margin-right:16px}
+
+.view{display:none}.view.on{display:block}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="logo" href="#home" aria-label="Working in a Post-Agile World, home">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#0f2f50"/><path d="M7 25 L27 9" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round"/><path d="M27 9 l-7 1 m7 -1 l-1 7" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="10" r="2.4" fill="#ff5c8a"/></svg>
+      <span>Working in a<br>Post-Agile World</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#argument">The argument</a>
+      <a href="#ideas">Key ideas</a>
+      <a href="#toolkit">Toolkit</a>
+      <a href="#scale">4 · 40 · 400</a>
+      <a href="#about">About</a>
+      <a class="btn hot" href="#assessment">Readiness check</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="band">
+    <div class="wrap hero">
+      <div>
+        <div class="kicker">A field guide to organizing when building is cheap</div>
+        <h1>Working in a Post&#8209;Agile World</h1>
+        <p class="lead">For forty years, sprints, story points and roadmaps rationed the scarcest thing in the building: developer time. AI is collapsing that price. What it does not collapse is the cost of verification, judgment and alignment, and most organizations are still shaped for the old constraint.</p>
+        <p class="lead">Post-agile means re-deriving the machinery from first principles, as structure, function and process, under one governing sentence: <strong style="color:#fff">alignment comes before autonomy.</strong></p>
+        <div class="ctas">
+          <a class="btn hot" href="#assessment">Run the readiness assessment</a>
+          <a class="btn" href="#argument">Read the argument</a>
+        </div>
+      </div>
+      <div>
+        <svg id="field" viewBox="0 0 600 516" role="img" aria-label="Diagram: on the left, many arrows point in random directions labelled autonomy without alignment; on the right, the same arrows follow one shared heading toward a North Star, labelled alignment before autonomy."></svg>
+        <div class="figcap"><span>Ten times the output, pointed ten ways</span><span>The same output, pointed once</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band alt">
+    <div class="wrap">
+      <h2>The tools arrived. The results mostly didn't.</h2>
+      <p class="lead" style="margin-bottom:28px">These three numbers tell the whole story in miniature. People feel faster than they are, small teams can now do what large ones used to, and the time saved on building piles up waiting for review. Generating work is no longer the hard part. Checking it, choosing it and pointing it are.</p>
+      <div class="stats">
+        <div><b class="p">19%</b><span>slower with AI, while experienced developers believed they were 20% faster.</span><small>METR randomized trial, 2025</small></div>
+        <div><b>4</b><span>people: the median seed-stage founding team, down from six or seven a few years earlier.</span><small>Carta, State of Seed, Winter 2025</small></div>
+        <div><b>+200%</b><span>average time in code review under high AI adoption, with incidents per merge more than tripling.</span><small>Faros AI telemetry, 22,000 developers, 2026</small></div>
+      </div>
+      <p class="muted" style="margin-top:14px">Individual generation accelerated. Organizational throughput mostly did not. The gap is not a technology gap; it is a conversion gap.</p>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <h2>The constraint moved. The machinery did not.</h2>
+      <p class="lead">When a constraint disappears, the machinery built for it does not become wrong. It becomes weight: it keeps running and consuming attention while the real constraint sits somewhere else, unmanaged.</p>
+      <div class="shift">
+        <div class="old">
+          <h3 style="color:var(--soft)">The old scarcity</h3>
+          <p><b style="color:#fff">Developer time.</b> Everything descended from rationing it:</p>
+          <p><s>story points</s> · <s>velocity</s> · <s>sprint capacity</s> · <s>backlog grooming</s> · <s>RICE, MoSCoW, ICE, WSJF</s></p>
+          <p class="muted" style="margin:0">Machinery for saying no, on behalf of a system that couldn't afford yes.</p>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="new">
+          <div><b>Verification</b><br><span style="color:var(--soft)">Someone has to check what the machines produce, and review capacity is already buckling.</span></div>
+          <div><b>Judgment</b><br><span style="color:var(--soft)">Deciding what is worth building when everything is buildable. It fatigues; compute does not.</span></div>
+          <div><b>Alignment</b><br><span style="color:var(--soft)">Pointing ten times the output in one direction instead of ten directions at once.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band alt">
+    <div class="wrap">
+      <h2>Same first question, different weight</h2>
+      <p class="lead">Both flows start by asking whether something is worth building. The old flow spent weeks or months of research and design on that question to protect the expensive build, and by the time anything reached users, success had become a foregone, if misguided, conclusion. The post-agile flow does just enough research and design to frame the problem space, then builds and learns, and saves its hardest judgment for choosing which bets to scale.</p>
+      <div class="fl">Scarcity era</div>
+      <div class="flow o">
+        <div class="gate"><b>Should we build it?</b><small>Weeks to months of research, design and business cases, to safeguard the scarce build</small></div>
+        <div><b>Can we build it?</b><small>One bet, estimated and planned</small></div>
+        <div class="ghost"><b>Do people like it?</b><small>Meant to be an experiment; too much is already invested for the answer to be no</small></div>
+        <div><b>How do we scale it?</b><small>Success treated as a given</small></div>
+      </div>
+      <div class="fl">Post-agile</div>
+      <div class="flow n">
+        <div class="light"><b>Should we build it?</b><small>Just enough research and design to frame the problem space</small></div>
+        <div class="learn"><div><b>Can we build it?</b><small>Many small, cheap builds in parallel</small></div><div><b>Do people like it?</b><small>Measured against evidence stated up front</small></div><small>Build and learn: most of what you test should die</small></div>
+        <div class="gate"><b>Should we scale it?</b><small>Choose the best bets; this is where the expense now lives</small></div>
+        <div><b>How do we scale it?</b><small>Invest in the survivors</small></div>
+      </div>
+      <div class="g2" style="margin-top:34px">
+        <div><h3>Why the old answer was always yes</h3><p style="color:var(--soft)">The old way never told us to skip the experiment. Agile asked us to test against reality early and often. The foregone conclusion came from the investment, not the philosophy. After months spent on <em>should we build it</em> and <em>can we build it</em>, sunk cost and organizational politics take over.</p></div>
+        <div><h3>Mullen's Law at work</h3><p style="color:var(--soft)">The more expensive it is to do something, the bigger and more complicated each attempt becomes, and the more egos and careers ride on it. <em>Do people like it</em> stops being a question and becomes a political decision. Teams find ways to make the data fit their assumptions instead of the other way around. When building is cheap, no single bet carries that weight, so the data can win.</p></div>
+      </div>
+      <p class="muted" style="margin-top:16px">Prediction gives way to selection. Most of what you test should die, and that is the process working.</p>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <h2>Structure, function, process</h2>
+      <p class="lead">Organizations instinctively change tools first and structure last. Post-agile runs the list in the opposite order. Consequence runs opposite to cost: the hardest thing to change decides the value of everything else.</p>
+      <div class="g3" style="margin-top:26px">
+        <div class="part"><h3>Structure</h3><p style="color:var(--soft)">Boundaries on real seams, teams sized by judgment rather than hands, a platform whose customer list is the whole company, roles rebuilt around the work that remains human.</p><ol><li>Conway's Law as a force multiplier</li><li>Three humans plus an agent roster</li><li>The platform as a whole-organization commons</li><li>Roles rebuilt: collapse the seat, keep the craft</li></ol></div>
+        <div class="part f"><h3>Function</h3><p style="color:var(--soft)">Intent that humans and agents can both execute, instruments that read health instead of scale, and guardrails that pre-decide the edges so nobody has to stop and ask.</p><ol><li>Commander's intent, for humans and machines</li><li>Steering by health, not scale</li><li>Guardrails instead of gatekeeping</li></ol></div>
+        <div class="part pr"><h3>Process</h3><p style="color:var(--soft)">Shape the bet instead of planning the build, run discovery as instrumented construction, and convert an existing organization as a staged trust operation.</p><ol><li>Shaping over sprinting</li><li>Build-first discovery</li><li>The transition as a staged trust operation</li></ol></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band alt">
+    <div class="wrap">
+      <h2>Where are you starting?</h2>
+      <p class="lead">Readiness is not a property of a company. It is a property of the specific move you are about to make. Pick yours.</p>
+      <div class="g3 moves" style="margin-top:24px">
+        <a href="#assessment" data-move="leverage"><b>Buying more leverage</b><span>Seats, tooling, roster expansion. Start with where the freed capacity actually went.</span></a>
+        <a href="#assessment" data-move="structure"><b>Redrawing structure</b><span>A team split, a platform extraction, a role redesign. Start with the seam map.</span></a>
+        <a href="#assessment" data-move="autonomy"><b>Granting autonomy</b><span>The next rung of the ladder, for a team or for agents. Start with written intent.</span></a>
+        <a href="#assessment" data-move="cadence"><b>Raising the cadence</b><span>More bets, more experiments, faster kills. Start with appetites and pre-stated evidence.</span></a>
+        <a href="#assessment" data-move="pressure"><b>Standing under pressure</b><span>Monetization pushes, automating customer-facing work. Start with written refusals.</span></a>
+        <a href="#scale"><b>Sizing the playbook</b><span>Four people, forty, or four hundred. The principles hold; the builds change completely.</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <blockquote>Autonomy is the prize. Alignment is the price. Organizations that try to collect the prize without paying the price do not get autonomy; they get very fast chaos.</blockquote>
+      <div class="quotes">
+        <p>Leverage is bought. Conversion is built. Leverage is the table saw; conversion is the joinery.</p>
+        <p>Urgency was a substitute for evidence, and evidence just got cheap.</p>
+        <p>An alignment artifact is working if and only if it changes decisions made when you are not in the room.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARGUMENT -->
+<section class="view" id="v-argument">
+  <div class="band">
+    <div class="wrap">
+      <div class="kicker">The argument</div>
+      <h1>Every management system answers one question: what is scarce here?</h1>
+      <p class="lead">For sixty years the answer in software was developer time, and everything from story points to quarterly prioritization descends from rationing it. That scarcity is ending, unevenly but unmistakably. Post-agile is not anti-agile: the manifesto's values survive completely. It describes a position, after the conditions that produced agile's machinery, the way “post-war” describes when you live rather than whose side you were on.</p>
+      <p class="lead">Nobody has run a post-agile organization for a decade, so this is not a methodology. It is a way of thinking: for each problem, the principle derived from the constraint that binds now, the options, and their tradeoffs.</p>
+      <div class="g3" style="margin-top:30px" id="principles"></div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap toc" id="toc"></div>
+  </div>
+</section>
+
+<!-- IDEAS -->
+<section class="view" id="v-ideas">
+  <div class="band">
+    <div class="wrap">
+      <div class="kicker">Key ideas</div>
+      <h1>The vocabulary of the post-agile organization</h1>
+      <p class="lead">The concepts that make up the post-agile approach, some new and some old ideas re-priced for cheap building.</p>
+      <div class="filters" id="ifilters"></div>
+      <input class="search" id="isearch" type="search" placeholder="Search ideas" aria-label="Search ideas">
+      <div class="g3" id="igrid" style="margin-top:26px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ASSESSMENT -->
+<section class="view" id="v-assessment">
+  <div class="band">
+    <div class="wrap">
+      <div class="kicker">The post-agile readiness assessment</div>
+      <h1>No score. A constraint, a reading order, a verdict.</h1>
+      <p class="lead">Answer every question from artifacts and instruments, never from opinion. <b style="color:#fff">Blind</b>: the evidence can't be produced inside a day. <b style="color:#fff">Failing</b>: it exists and shows the tell. <b style="color:#fff">Passing</b>: it exists and the tell is absent. Blind outranks failing, because you cannot fix what you cannot see.</p>
+      <p style="margin-top:22px;font-weight:600">The move you are contemplating</p>
+      <div class="moveSel" id="moveSel"></div>
+      <p class="muted">Rows that gate your move are marked in pink. Answers are kept in this browser only. Re-run once per trimester, or after any structural change.</p>
+      <div class="alay" style="margin-top:20px">
+        <div id="qs"></div>
+        <aside class="readout" id="readout" aria-live="polite"></aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLKIT -->
+<section class="view" id="v-toolkit">
+  <div class="band">
+    <div class="wrap">
+      <div class="kicker">Toolkit</div>
+      <h1>Artifact templates</h1>
+      <p class="lead">Every artifact here earns its place the same way: it changes decisions made when its author is not in the room, and it is read by both kinds of reader, the human who skims and the agent that obeys. Copy freely, delete fields that don't apply, and give each one an owner and a review date.</p>
+      <div id="tpl" style="margin-top:28px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCALE -->
+<section class="view" id="v-scale">
+  <div class="band">
+    <div class="wrap">
+      <div class="kicker">The four, the forty and the four hundred</div>
+      <h1>The principles are scale-invariant. The playbooks are not.</h1>
+      <p class="lead">Every organization now has access to the capabilities of one roughly ten times its headcount. Access is a ceiling raised for everyone and reached by few. Find your rung by your constraints, never by headcount alone.</p>
+      <div class="rung">
+        <div><div class="n">4</div><h3>Breadth</h3><p style="color:var(--soft);margin:0">One team; the agent roster is the org chart. Two technical humans' worth of verification is the whole ceiling.</p></div>
+        <div><div class="n">40</div><h3>Focus</h3><p style="color:var(--soft);margin:0">The dangerous middle. The first team split is an architectural decision wearing an HR costume.</p></div>
+        <div><div class="n">400</div><h3>Conversion efficiency</h3><p style="color:var(--soft);margin:0">The full pattern. Scale advantages kept, queues removed, tooling and verification capital both funded.</p></div>
+      </div>
+      <div class="scroll"><table id="matrix"></table></div>
+      <p class="muted" style="margin-top:16px">The ladder is a heuristic with error bars. Some companies should stay fours for years; some four hundreds are really three forties wearing a holding company. The four thousand runs on different physics and is a different problem.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="view" id="v-about">
+  <div class="band">
+    <div class="wrap author">
+      <div>
+        <svg viewBox="0 0 300 300" style="width:100%;border-radius:18px;background:#0f2f50" aria-hidden="true">
+          <circle cx="150" cy="150" r="118" fill="none" stroke="#1f4468" stroke-width="1.5"/>
+          <circle cx="150" cy="150" r="78" fill="none" stroke="#1f4468" stroke-width="1.5"/>
+          <path d="M150 150 L238 72" stroke="#8fd3ff" stroke-width="5" stroke-linecap="round"/>
+          <path d="M238 72 l-20 3 m20 -3 l-3 20" stroke="#8fd3ff" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="150" cy="150" r="9" fill="#ff5c8a"/>
+          <text x="150" y="268" text-anchor="middle" fill="#8aa6c3" font-family="Hanken Grotesk, sans-serif" font-size="15">alignment before autonomy</text>
+        </svg>
+      </div>
+      <div>
+        <div class="kicker">About</div>
+        <h1>Where these ideas come from</h1>
+        <p class="lead">The concepts here come from practice rather than theory: experiment autonomy at scale at Booking.com, engineering across twelve business units in eight countries, and the 2026 AI transformation at nebenan.de, Germany's largest neighborhood network. They are written up by Adam Mullen, who coined <em>alignment comes before autonomy</em>.</p>
+        <p style="color:var(--soft)">The habit underneath all of it: ignore the preconceived solution, and make the problem smaller and solvable. Every idea on this site is offered with its conditions and its counter-evidence, because nobody has yet run a post-agile organization for a decade.</p>
+        <a class="btn" href="#argument">Start with the argument</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="band" style="padding-block:36px">
+  <div class="wrap foot">
+    <div><b>Working in a Post-Agile World</b><br><span class="muted">© 2026 Adam Mullen</span></div>
+    <div><a href="#argument">The argument</a><a href="#ideas">Key ideas</a><a href="#assessment">Readiness check</a><a href="#toolkit">Toolkit</a><a href="#scale">4 · 40 · 400</a><a href="#about">About</a></div>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- hero field ---------- */
+const field=$('#field');
+const NS='http://www.w3.org/2000/svg';
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+let g='';
+g+='<line x1="300" y1="40" x2="300" y2="476" stroke="#1f4468" stroke-dasharray="4 6"/>';
+const sx=470,sy=70;
+g+=`<g transform="translate(${sx} ${sy})"><circle r="26" fill="#ff5c8a" opacity=".18"/><path d="M0 -14 L4 -4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4 -4Z" fill="#ff5c8a"/></g>`;
+g+=`<text x="${sx+34}" y="${sy+5}" fill="#ff5c8a" font-size="14" font-family="Hanken Grotesk,sans-serif" text-anchor="start">North Star</text>`;
+for(let i=0;i<7;i++)for(let j=0;j<8;j++){
+  const x=34+i*36+rnd()*10, y=150+j*40+rnd()*10;
+  const a=rnd()*Math.PI*2;
+  g+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a*180/Math.PI).toFixed(0)})"><line x1="-10" y1="0" x2="10" y2="0" stroke="#8aa6c3" stroke-width="2.4" stroke-linecap="round"/><path d="M10 0 l-6 -4 m6 4 l-6 4" stroke="#8aa6c3" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>`;
+}
+for(let i=0;i<7;i++)for(let j=0;j<8;j++){
+  const x=330+i*36+rnd()*6, y=170+j*38+rnd()*6;
+  const a=Math.atan2(sy-y,sx-x)+(rnd()-.5)*.25;
+  g+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a*180/Math.PI).toFixed(0)})"><line x1="-10" y1="0" x2="10" y2="0" stroke="#8fd3ff" stroke-width="2.4" stroke-linecap="round"/><path d="M10 0 l-6 -4 m6 4 l-6 4" stroke="#8fd3ff" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>`;
+}
+[[90,110],[150,108],[210,112]].forEach(([x,y])=>{g+=`<circle cx="${x}" cy="${y}" r="9" fill="#c3d6ea"/>`});
+[[360,124],[392,108],[424,96]].forEach(([x,y])=>{g+=`<circle cx="${x}" cy="${y}" r="9" fill="#ffffff"/>`});
+g+='<text x="150" y="70" fill="#8aa6c3" font-size="15" font-family="Hanken Grotesk,sans-serif" text-anchor="middle">Autonomy without alignment</text>';
+g+='<text x="150" y="88" fill="#8aa6c3" font-size="13" font-family="Hanken Grotesk,sans-serif" text-anchor="middle">humans + agent roster</text>';
+g+='<text x="390" y="500" fill="#8fd3ff" font-size="15" font-family="Hanken Grotesk,sans-serif" text-anchor="middle">Alignment before autonomy</text>';
+field.innerHTML=g;
+
+/* ---------- table of contents ---------- */
+const toc=[
+ {p:'Why the ground moved',c:[
+  ['1','The end of scarcity','Every management system answers one question: what is scarce here? For sixty years it was developer time. The scarcity is ending, unevenly, and the machinery built for it is becoming weight.'],
+  ['2','The 10x organization','The median seed team is four. Every organization can access the capability of one ten times its size, but impact is leverage bought times conversion built, and decision capacity is the limiting reagent.'],
+  ['3','The question reordering','Should we build it still comes first, but it shrinks from months of research that made success a foregone conclusion to just enough framing to start building and learning. Then: can we build it, do people like it, should we scale it, how do we scale it. Mullen\'s Law, lovable as the new viable, and the scale gate.'],
+  ['i','The purchase and the build','Organizations change tools first and structure last. Consequence runs opposite to cost, so post-agile runs the list the other way.']]},
+ {p:'Structure',c:[
+  ['4','Conway\'s Law is now a force multiplier','When creation was expensive, a bad shape cost friction. Now it costs the multiple. The inverse Conway maneuver gets cheaper, and agent architecture mirrors communication structure too.'],
+  ['5','The smallest viable team, multiplied by AI','Team size was set by hands needed to build; it should be set by judgment needed to steer. Three humans plus a roster, the doer-verifier pattern, and a first taxonomy for mixed teams.'],
+  ['6','Platforms: where cheap creation becomes governed impact','An information platform, not a data platform. A commons every function draws from and contributes to, chartered with anti-gatekeeper tripwires. Its customer list is the whole organization, or it is underbuilt.'],
+  ['7','Roles: the PM, the EM, the analyst, the designer','The scarcity-era roles were shaped by the rationing they administered. Collapse the seat, keep the craft. Titles are infrastructure, and the junior pipeline gets rebuilt as an apprentice-verifier track.'],
+  ['i','The keys and the license','Structure hands out keys. Intent, instruments and guardrails are the license, and the license is graduated, not a waiting room.']]},
+ {p:'Function: alignment before autonomy',c:[
+  ['8','Commander\'s intent, for humans and machines','A 150-year-old technology for plans that get shot at. A graduated autonomy ladder gated on evidence, and two alignment stacks, one for people and one in the files that direct agents, that must say the same thing.'],
+  ['9','Steering by health, not scale','Measures count, metrics compare. Five tiers from North Star flow to the lagging financial floor, guardrails as refusals made measurable, derived rather than decreed metrics, and the tier nobody has built yet.'],
+  ['10','Governance as an enabler','At 10x output, governance is the steering column, not the brake. Three lanes, risk tiering done once and reused everywhere, regulation as a design input, and policies with a release cadence.'],
+  ['i','The room and the page','An agent is deaf in the room and a perfect reader of the page. Where to set the fulcrum, and the same-day rule: if a conversation changed what will be built, it changes a file.']]},
+ {p:'Process',c:[
+  ['11','Shaping over sprinting','The sprint was a human-shaped box for an economics that ended. Appetite replaces estimate, every session has a named decider, the release plan becomes a shield, and the process eats its own philosophy.'],
+  ['12','Build-first discovery','Many small instrumented builds, judged against pre-stated evidence, selected without sentiment. Wide, then dead. The cake threshold, and how much testing users can bear.'],
+  ['13','The transition: getting there from here','A staged trust operation sequenced on evidence. Respect the base rates, redesign interactions not boxes, formation sprints with public demo days, and a legal floor that outranks the architecture.']]},
+ {p:'Scale and refusal',c:[
+  ['14','The four, the forty and the four hundred','The principles hold at every size; the builds change completely. What to centralize, what to platform, what to leave to teams, and the failure mode that kills each rung.'],
+  ['15','What not to automate','The post-agile organization is defined as much by what it declines to automate. Refusals written and priced before the pressure, the human floor, and why a computer can never be held accountable.']]}
+];
+$('#toc').innerHTML=toc.map(s=>`<div><h3>${esc(s.p)}</h3>${s.c.map(([n,t,d])=>`<div class="ch ${n==='i'?'int':''}">${n==='i'?'<div class="n">Seam</div>':''}<div style="grid-column:${n==='i'?'2':'1 / -1'}"><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`).join('')}</div>`).join('');
+const PR=[['Systems organize around their binding constraint','An improvement anywhere except the constraint is an illusion. The discipline survives; the constraint has moved.'],['When the constraint moves, yesterday\'s optimizations become overhead','The machinery is not wrong; it is unmoored. Story points were a rational answer to a question nobody is asking any more.'],['AI is an amplifier, so structure decides the sign','The same tools that make a well-shaped organization extraordinary make a badly-shaped one worse, faster.'],['Alignment comes before autonomy','Ten times the output pointed wrong is ten times the waste, and alignment is now written in two stacks: one for people, one for machines.'],['When building is cheap, selection replaces prediction','Inspect and adapt at a volume the sprint never dreamed of. Most of what you test should die; the expensive judgment moves to the scale gate.'],['Every big claim has a boundary','This applies where creation has become cheap. Where verification was always the constraint, as in safety-critical systems, it applies weakly.']];
+$('#principles').innerHTML=PR.map(([t,d])=>`<div class="card"><h3>${esc(t)}</h3><p style="color:var(--soft)">${esc(d)}</p></div>`).join('');
+
+/* ---------- ideas ---------- */
+const ideas=[
+ ['Argument','Alignment comes before autonomy','Point the team before you empower it. Ten times the output pointed wrong is ten times the waste; autonomy is the prize and alignment is the price.','Intro, Ch 8'],
+ ['Argument','The constraint moved','Generation stopped being scarce; verification, judgment and alignment did not. Every unreformed process reroutes pressure onto whichever is weakest.','Ch 1'],
+ ['Argument','Empiricism vs. rationing','Agile\'s philosophy was empiricism; its machinery was rationing. They arrived together but are separable. Post-agile keeps the first and sheds the second.','Ch 1'],
+ ['Argument','The three taxes','Alignment tax, verification tax and coordination tax: where the 10x decays, one decision at a time, in an unreformed organization.','Ch 1, 2'],
+ ['Argument','Leverage times conversion','Impact is the product of the leverage you buy and the conversion you build. Leverage is on sale to everyone; conversion cannot be bought at any price.','Ch 2'],
+ ['Argument','Decision potential','Decision capacity is the limiting reagent of the 10x organization. Alignment expands it by pre-making whole classes of decisions.','Ch 2, 8'],
+ ['Argument','Mullen\'s Law','The more expensive it is to do something, the bigger and more complicated each attempt becomes. If experiments are hard to run, they become projects.','Ch 3'],
+ ['Argument','Selection over prediction','When building is cheap, stop predicting winners and start selecting survivors: the best of N cheap attempts rises with N.','Ch 3'],
+ ['Argument','Lovable is the new viable','When anyone can produce a merely viable version in a weekend, viability signifies nothing. The bar that discriminates is the one users feel.','Ch 3'],
+ ['Structure','Conway as force multiplier','The organization you choose is the product you will ship, now at machine speed. Team boundaries must fall on real architectural seams.','Ch 4'],
+ ['Structure','The agent corollary','An organization\'s agent architecture mirrors its communication structure. The constraint moves into the permission table, where it becomes auditable.','Ch 4'],
+ ['Structure','Three humans plus a roster','Size teams by the judgment the domain demands. Split on a seam into two micro-teams rather than growing one to eight.','Ch 5'],
+ ['Structure','The doer-verifier pattern','On any consequential increment, the human who directed the agents is not the human who verifies the result.','Ch 5'],
+ ['Structure','The platform as commons','Customers are contributors too: a question exposes a gap, the gap becomes a definition, the definition becomes shared infrastructure.','Ch 6'],
+ ['Structure','Collapse the seat, keep the craft','Routine layers drain into self-service; the craft concentrates in fewer, more senior hands with a named owner.','Ch 7'],
+ ['Structure','The apprentice verifier','Rebuild the junior role around supervised judgment over high volumes of roster output, so the industry stops eating its own pipeline.','Ch 7'],
+ ['Function','Two alignment stacks','Strategy memos for humans, constitution files for agents: one intent in two encodings. Drift between them is the new misalignment.','Ch 8'],
+ ['Function','Graduated autonomy ladder','Stages entered on demonstrated capability, never calendar time, with a shrinking escalation safety net. The same ladder for teams and agents.','Ch 8, 13'],
+ ['Function','Correction promotion review','Corrected once is noise; corrected twice means the file was wrong. Recurring corrections get promoted into the constitution file weekly.','Ch 8'],
+ ['Function','Five-tier steering','North Star flow, loop health, asset health, guardrail counter-metrics, and financials as the lagging floor. One home and one owner per metric.','Ch 9'],
+ ['Function','Guardrails are refusals made measurable','A strategy is as much its refusals as its bets, and a refusal without a number is a mood.','Ch 9, 15'],
+ ['Function','Three lanes','Green delegated authority, amber specialist sign-off, red executive-or-refusal. Amber beats green; red beats amber. The speed of the many is bought by the clarity of the few.','Ch 10'],
+ ['Function','No, for now','Start strict, review on a cadence, loosen on evidence. No-forever breeds workarounds; yes-too-early breeds incidents.','Ch 10'],
+ ['Process','Appetite, not estimate','Ask what a problem is worth, not what a solution costs. Fix the spend, vary the scope. Estimation was a scarcity ritual; appetite is portfolio management.','Ch 11'],
+ ['Process','Decide or park','Every session has a named decider and a timer. When it ends, decide or park; there is no third option.','Ch 11'],
+ ['Process','Instrumented at birth','An un-instrumented prototype is an opinion with a UI. Build the cheapest instrument that can answer the question.','Ch 12'],
+ ['Process','The cake threshold','Size every experiment against run cost, break-even, and the smallest effect you would still celebrate. Cake below break-even? Kill it at the brief.','Ch 12'],
+ ['Process','Formation sprint','Three days, one real user problem per team, stakeholders as collaborators without veto, and a public demo day.','Ch 13'],
+ ['Process','Interim tripwires','A temporary structure with no tripwire is a permanent structure with a better name.','Ch 13'],
+ ['Refusal','The human floor','Judgment, accountability and care stay human, because their humanity is the product. Copilot, not autopilot.','Ch 15'],
+ ['Refusal','Priced refusals','Write the lines you will not cross while they cost nothing, with the forgone revenue estimated next to each.','Ch 15']
+];
+const parts=['All','Argument','Structure','Function','Process','Refusal'];
+let ipart='All';
+const drawIdeas=()=>{const q=$('#isearch').value.trim().toLowerCase();
+ $('#ifilters').innerHTML=parts.map(p=>`<button class="chip" data-p="${p}" aria-pressed="${p===ipart}">${p}</button>`).join('');
+ const list=ideas.filter(i=>(ipart==='All'||i[0]===ipart)&&(!q||(i[1]+' '+i[2]).toLowerCase().includes(q)));
+ $('#igrid').innerHTML=list.length?list.map(([p,t,d,s])=>`<div class="card idea"><span class="tag">${esc(p)}</span><h3>${esc(t)}</h3><p style="color:var(--soft)">${esc(d)}</p></div>`).join(''):'<p class="muted">No ideas match that search.</p>';};
+$('#ifilters').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){ipart=b.dataset.p;drawIdeas()}});
+$('#isearch').addEventListener('input',drawIdeas);
+drawIdeas();
+
+/* ---------- assessment ---------- */
+const Q=[
+ ['I','Do you know your real speed, or your felt speed?','Measured task times, cycle-time telemetry, anything wall-clock; not sentiment surveys.','Everyone feels faster and nobody can produce a number.','Ch 1'],
+ ['I','Where did last quarter\'s freed capacity go?','Named increments traceable to the hours the tools freed.','Capacity evaporated into unreviewed work-in-progress, longer review queues and side projects nobody promoted or killed.','Ch 1, 2'],
+ ['I','Is your debt curve bending?','Duplication and refactor ratios over time, review coverage, incidents per merge.','Cloned code rising, refactoring falling, a third of merges unreviewed, and nobody watching.','Ch 1, 2'],
+ ['I','What evidence gated your last scaling decision?','The pre-stated criteria, written before the increment was built.','The criteria were written after the results, by the people who wanted the promotion.','Ch 3'],
+ ['I','What does your shelf hold?','The list of researched, designed, never-built ideas, with dates.','Nobody has the list, so nobody has audited what the shelf cost.','Ch 3'],
+ ['II','Does a seam map exist, and who won the last boundary argument?','The map itself; the decision record of the last team split.','Boundaries drawn by reporting convenience; the codebase voted afterward, expensively.','Ch 4'],
+ ['II','Could you reverse your last structural change?','Its size, its cost, and whether anything about it was staged.','The last reorg was a bet-the-company batch, and the next one is dreaded accordingly.','Ch 4, 13'],
+ ['II','Are teams sized by hands or by judgment?','Team charters; the reasoning recorded when sizes were set.','Headcount grew because the team felt busy.','Ch 5'],
+ ['II','Is the doer ever the verifier?','Review assignments on consequential increments.','The person who directed the roster approves its output, and the eval suite is a plan for later.','Ch 5'],
+ ['II','Does the platform have a self-service rate, and who is on its customer list?','The platform charter; the metric itself.','Success measured by the platform\'s own output; its customers are four departments out of twelve.','Ch 6'],
+ ['II','Do your role descriptions say what each role is NOT?','The NOT sections; the comment threads the descriptions survived.','Roles described only by aspiration; every dissolved seat\'s ghosts unnamed.','Ch 7'],
+ ['II','Where will your seniors come from in five years?','The apprentice track, junior hiring numbers, time-to-trusted-verifier.','Junior hiring frozen to flatter this year\'s margin.','Ch 7'],
+ ['III','When did an intent document last surprise you, pleasantly, with a decision made in your absence?','The decision, citable, and the artifact that shaped it.','The intent has never settled a disagreement; it is a poster.','Ch 8'],
+ ['III','When did the constitution file last change, and when did the strategy?','Both timestamps, side by side.','The OKRs updated in January, the file last touched in June, the agents executing the old year.','Ch 8'],
+ ['III','Do corrections reach a file, or die with the session?','The correction log; the promotion review\'s record.','The same correction issued to the roster every week, orally, by whoever is nearest.','Ch 8'],
+ ['III','Can every team point at its branch of the driver tree?','The tree; the crosswalk from initiatives to drivers.','Increments justified by narrative; a portfolio of hobbies with budgets.','Ch 9'],
+ ['III','Do your guardrails have numbers and consequences?','The ceilings, the floors, and the record of the last breach.','The refusals are moods; the last revenue projection ended the discussion.','Ch 9, 15'],
+ ['III','Is anyone\'s compensation tied to a steering metric?','The comp plan against the metric tiers.','Teams scored on numbers meant to steer the system, and the numbers have stopped being true.','Ch 9'],
+ ['III','How long does a new tool take to get to yes?','The register; time-to-decision for the last five requests.','Every request re-argued from scratch; the queue teaching people not to ask.','Ch 10'],
+ ['III','Is there a green lane, in writing?','The delegated-authority document.','Everything escalates, because nothing says what does not have to.','Ch 10'],
+ ['IV','Does the betting table hear appetites or estimates?','The last cycle\'s pitches.','Solutions priced in developer-time; padding, negotiation and theater.','Ch 11'],
+ ['IV','Do parked items carry return conditions?','The parking lot.','Parked means killed without the honesty, or relitigated monthly without new information.','Ch 11'],
+ ['IV','What fraction of experiments die, and what do the deaths leave behind?','Kill rate; the one-paragraph learnings.','Everything ships eventually, nothing is deleted, and the archive is code instead of briefs.','Ch 12'],
+ ['IV','Is anything built without instrumentation?','The last five increments\' telemetry, present at birth.','Analysts reconstructing what happened, after the fact.','Ch 12'],
+ ['IV','Do your interim structures have tripwires?','Named owners, numeric triggers, review dates on every “for now”.','The temporary hybrid is entering its third year.','Ch 13'],
+ ['IV','Does the legal workstream gate go-live?','The transition plan\'s dependency order; the works-council record.','Legal review scheduled after the announcement, which is to say, scheduled to be a crisis.','Ch 13, 10'],
+ ['V','Did you diagnose your rung by constraints, or by headcount?','Verification capacity, seam count, legal exposure.','A six-person team running trimester planning; a four hundred running on founder taste.','Ch 14'],
+ ['V','Is your refusal set written, priced and ceilinged?','The refusals, their forgone-revenue estimates, their counter-metrics.','The values poster: principles no decision has ever had to obey.','Ch 15'],
+ ['V','Does every automated surface have a named accountable human?','The charters; the human-floor inventory.','An agent is conducting a conversation a human must answer for, and no human knows it is theirs.','Ch 15'],
+ ['V','Has the refusal set ever changed?','The re-derivation record, both directions.','The ratchet: a set that only grows, or only shrinks.','Ch 15']
+];
+const PN={I:'The argument',II:'Structure',III:'Function',IV:'Process',V:'Scale and refusals'};
+const MOVES={
+ leverage:{l:'Buying more leverage',g:['I']},
+ structure:{l:'Redrawing structure',g:['II','I']},
+ autonomy:{l:'Granting autonomy',g:['III']},
+ cadence:{l:'Raising the cadence',g:['IV','III']},
+ pressure:{l:'Standing under pressure',g:['V']}
+};
+const ADVICE={I:'The instruments exist but conversion is not happening: measure the machinery, and have leaders build with the tools themselves before deciding more.',II:'The tools are amplifying a shape nobody chose: map the real seams first, and hold the reorg urge until the seam map exists.',III:'Capability without pointing, the most dangerous cluster at 10x: write intent, then steering metrics, then guardrails, before granting another rung of autonomy to anything.',IV:'Mechanics you can adopt a piece at a time: appetites, instrumented experiments, tripwires on every interim structure.',V:'The pressure will arrive before the paperwork: write the refusals this trimester, while they cost nothing.'};
+let A=store.get('pa-answers',{});let mv=store.get('pa-move','autonomy');
+const drawQs=()=>{
+ $('#moveSel').innerHTML=Object.entries(MOVES).map(([k,m])=>`<button class="chip" data-m="${k}" aria-pressed="${k===mv}">${m.l}</button>`).join('');
+ const gate=MOVES[mv].g;let html='',last='';
+ Q.forEach((q,i)=>{if(q[0]!==last){html+=`<div class="ptitle">${PN[q[0]]}</div>`;last=q[0]}
+  const v=A[i]||'b';
+  html+=`<div class="q ${gate.includes(q[0])?'gating':''}"><div><b>${esc(q[1])}</b><div class="ev">${esc(q[2])}</div></div><div class="tell"><span style="color:var(--soft)">Failing tell:</span> ${esc(q[3])}</div><div class="seg" role="group" aria-label="Verdict">${[['b','Blind'],['f','Failing'],['p','Passing']].map(([k,l])=>`<button data-q="${i}" data-v="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div></div>`});
+ $('#qs').innerHTML=html;drawReadout();};
+const drawReadout=()=>{
+ const gate=MOVES[mv].g;const val=i=>A[i]||'b';
+ const rows=Q.map((q,i)=>({p:q[0],v:val(i),i}));
+ const g=rows.filter(r=>gate.includes(r.p));
+ const gb=g.filter(r=>r.v==='b').length,gf=g.filter(r=>r.v==='f').length;
+ const ready=gb===0&&gf===0;
+ const nb=rows.filter(r=>r.v==='b').length,nf=rows.filter(r=>r.v==='f').length,np=rows.filter(r=>r.v==='p').length;
+ const fc={};rows.filter(r=>r.v==='f').forEach(r=>fc[r.p]=(fc[r.p]||0)+1);
+ const order=Object.keys(PN).filter(p=>fc[p]).sort((a,b)=>fc[b]-fc[a]);
+ let constraint;
+ if(nb)constraint='Visibility. '+nb+' question'+(nb>1?'s are':' is')+' still blind, and blind sets the work order: build the shortest list of instruments that turns them into verdicts.';
+ else if(order.length)constraint=PN[order[0]]+'. '+ADVICE[order[0]];
+ else constraint='None found. Every row passes; re-run after your next move, because readiness decays fastest right after it is used.';
+ const T=Q.length,w=n=>(n/T*100).toFixed(1)+'%';
+ $('#readout').innerHTML=`<div class="muted">Verdict for: ${esc(MOVES[mv].l)}</div>
+ <div class="verdict ${ready?'go':'no'}">${ready?'Ready for this move, and only this move.':'Not ready yet.'}</div>
+ <p style="color:var(--soft);font-size:15px">${ready?'Make the move, then put the same rows back on the calendar a trimester out.':`${gb} gating row${gb===1?'':'s'} blind and ${gf} failing. ${gb?'Blind rows get instruments before the move, never during it. ':''}If the move can't wait, shrink it to fit the readiness you have.`}</p>
+ <div class="tally" aria-hidden="true"><i style="width:${w(nb)};background:#5a6f86"></i><i style="width:${w(nf)};background:var(--pink)"></i><i style="width:${w(np)};background:var(--sky)"></i></div>
+ <div class="muted">${nb} blind · ${nf} failing · ${np} passing</div>
+ <h3 style="margin-top:22px;font-size:17px">Binding constraint</h3><p style="color:var(--soft);font-size:15px">${esc(constraint)}</p>
+ <h3 style="font-size:17px">Reading order</h3><p style="color:var(--soft);font-size:15px">${nb?'1. Build the instruments for blind rows. ':''}${order.map((p,k)=>`${k+1+(nb?1:0)}. ${PN[p]}`).join(' ')||(nb?'':'Nothing outstanding.')}</p>
+ <button class="btn" id="reset" style="margin-top:6px">Start over</button>`;};
+$('#moveSel').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mv=b.dataset.m;store.set('pa-move',mv);drawQs()}});
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;A[b.dataset.q]=b.dataset.v;store.set('pa-answers',A);
+ b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawReadout();});
+$('#readout').addEventListener('click',e=>{if(e.target.id==='reset'){A={};store.set('pa-answers',A);drawQs()}});
+document.querySelectorAll('.moves a[data-move]').forEach(a=>a.addEventListener('click',()=>{mv=a.dataset.move;store.set('pa-move',mv);drawQs()}));
+drawQs();
+
+/* ---------- templates ---------- */
+const T=[
+ ['Commander\'s intent one-pager','Ch 8','One page, one owner, one review date.',[['Mission','What outcome, for whom, by roughly when. One sentence.'],['Why now','The situation that makes this the right bet, in enough words that a stranger could infer the priorities.'],['End state','How we will know it worked, as observable evidence, with the metric named.'],['Constraints and refusals','What must not be done or spent, each with its reason. Rules about outcomes, never lists of techniques.'],['Freedoms','Decisions executors, human or machine, may make without asking. This is what makes it intent rather than a task list.'],['Tripwires','Conditions under which executors stop and escalate, with the named human who answers.'],['Expiry','The date this intent is stale and must be re-affirmed or rewritten.']]],
+ ['Constitution file skeleton','Ch 8','The machine half of the intent stack, in the CLAUDE.md and AGENTS.md pattern. Owned by whoever owns the human intent it translates.',[['What we are trying to achieve','The mission and North Star, restated for an executor. Two or three sentences, current.'],['What may never be done','Refusals and guardrails stated as rules the agent can test its own action against.'],['How we work here','Conventions cheaper to state than to correct: naming, style, definitions of done, seams not to cross.'],['What to do when uncertain','Ask, and whom; never guess on matters listed above this line.'],['Corrections log discipline','Changes through the correction promotion review. Date every change. Unchanged for a quarter is a defect.']]],
+ ['Graduated autonomy ladder','Ch 8, 13','One ladder pattern, applied to teams and to agents alike.',[['Stages','Three to five, from controlled through shared to owned. For agents: every-action approval, scoped auto-approval, monitored autonomy.'],['Evidence criteria per transition','What demonstrated capability advances a rung. Written before anyone climbs. Never calendar time.'],['Safety net per stage','Escalation authority that shrinks with evidence, and the regression trigger that moves a rung back without shame.'],['Review cadence','Who reads the evidence, and when.'],['The floor','Decisions that never climb regardless of evidence: the refusal set, the guardrail read, accountability itself.']]],
+ ['Agent charter','Ch 5','One per roster role, owned by a named human.',[['Purpose','What this role produces, and which team\'s intent it serves.'],['Accountable human','The named person who answers for its output.'],['Reads','Sources of truth in priority order.'],['May touch','Tools, permissions and surfaces as an allowlist.'],['Autonomy rung','Current stage, the evidence that would advance it, the trigger that would demote it.'],['Guardrails','Inherited plus local refusals, each with its tripwire.'],['Escalates when','Conditions that end autonomous action, and to whom.'],['Evaluated by','The eval suite and its pass bar.'],['Retires when','The condition under which this charter is deleted.']]],
+ ['Context handoff','Interlude','Human to agent, or session to session. Five minutes to fill; a day saved when it works.',[['Goal','What done looks like for this run.'],['State','What is built and what is mid-flight.'],['Decisions already made','Each with its one-line why.'],['Dead ends','Approaches tried and abandoned, with reasons.'],['Constraints for this run','Scope fences, files not to touch, budgets.'],['Definition of done','Checks that must pass, evidence to produce.'],['Escalate if','Run-specific tripwires.']]],
+ ['After-action capture','Ch 12','Per significant run, filed where the roster can read it.',[['Asked','The brief, by link, not restated.'],['Happened','What was produced, and material divergences.'],['Surprises','What neither brief nor charter anticipated.'],['Corrections issued','Each tagged promote or dismiss.'],['Verdict','Shipped, reworked or killed, with a one-paragraph learning if killed.'],['Files owed','Which artifacts must change so the learning outlives the person who learned it.']]],
+ ['Platform team charter','Ch 6','',[['Mission as a product','What the platform sells, to whom, with named internal customers.'],['Success metric','Self-service rate, never the team\'s own output.'],['Anti-gatekeeper tripwires','Observable smells that mean the platform has become a gate, each with a consequence.'],['Consumers and contributors','How customers feed definitions, data and tooling back in, and who curates.'],['Staffing by phase','Best, practical and worst-case sizing, phase-gated.'],['Waypoints','Milestones that close on exit criteria, never dates, each with an if-missed consequence.'],['Extraction backlog','What gets pulled in next, triggered by the second duplicate, never the first.']]],
+ ['Shaping session pack','Ch 11','A named decider per session, decide-or-park at the bell, and no more than three themes per cycle.',[['Framing brief','The objective, the KPIs on the wall, scored against stated criteria rather than voted on.'],['Theme cards','The customer need, the driver it claims to move, the evidence it matters now.'],['Pitch','Problem, appetite, shaped solution, rabbit holes, no-gos, thesis. A bet without a thesis is a wish with a budget.'],['Release-plan entry','Appetite inside the capacity split, interaction mode for each dependency, leading indicators.'],['Sign-off sheet','Per stakeholder, objections logged and answered.'],['Parking lot','Every parked item with its return condition.']]],
+ ['Experiment brief','Ch 12','Written before the build. The selection is decided at the desk, never in the dashboard\'s afterglow.',[['Context','The loop, the driver claimed, the prior evidence.'],['Hypothesis','Falsifiable, one sentence.'],['Goal metric','Direction, expected magnitude, tracking status.'],['Secondary metrics','Same discipline, fewer of them.'],['Guardrails','Counter-metrics with ceilings; a breach ends the scaling conversation.'],['Practical significance','Run cost, break-even, and the smallest effect you would still celebrate.'],['Selection mechanism','What ships it, what kills it, who reads the verdict.'],['Instrumentation','At birth, not retrofitted.']]]
+];
+$('#tpl').innerHTML=T.map(([n,c,d,f],i)=>`<details><summary><span>${esc(n)}</span></summary><div class="tbody">${d?`<p style="color:var(--soft)">${esc(d)}</p>`:''}<ul>${f.map(([a,b])=>`<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join('')}</ul><button class="btn" data-copy="${i}">Copy as Markdown</button> <span class="muted" id="cm${i}"></span></div></details>`).join('');
+$('#tpl').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const [n,,d,f]=T[b.dataset.copy];
+ const md=`# ${n}\n\n${d?d+'\n\n':''}${f.map(([a,x])=>`## ${a}\n<!-- ${x} -->\n\n`).join('')}Owner: \nReview date: \n`;
+ const m=$('#cm'+b.dataset.copy);try{await navigator.clipboard.writeText(md);m.textContent='Copied.'}catch(err){m.textContent='Copy was blocked by the browser.'}});
+
+/* ---------- matrix ---------- */
+const M=[['','The Four','The Forty','The Four Hundred'],
+ ['Centralize','Everything, trivially: one room, one roster, one constitution file','Strategy memo, autonomy ladder, guardrails, the betting table','Intent stack, metric tiers, governance lanes, the gateway'],
+ ['Platform','Nothing; buy golden paths off the shelf','A chartered part-time role, promoted on the second duplicate','A product with its own team, two-peer leadership, and everyone on its customer list'],
+ ['Leave to teams','Everything else','Solution shape, sprint-free execution, roster management within the lanes','Loop-level discovery, appetites within the split, local process derived from retros'],
+ ['The 10x comes from','Breadth: a four with the surface area of a forty','Focus: real seams and a table that kills without sentiment','Conversion efficiency: scale advantages with the queues removed'],
+ ['The rung\'s killer','Unverified debt that surfaces at month eighteen','Hiring to eighty instead of platforming the forty','Funding tools while starving verification and structure']];
+$('#matrix').innerHTML='<thead><tr>'+M[0].map(h=>`<th>${esc(h)}</th>`).join('')+'</tr></thead><tbody>'+M.slice(1).map((r,i)=>`<tr class="${i===4?'kill':''}">${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+
+/* ---------- router ---------- */
+const views=['home','argument','ideas','assessment','toolkit','scale','about'];
+const route=()=>{let h=location.hash.slice(1);if(!views.includes(h))h='home';
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
+ document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ window.scrollTo(0,0);};
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

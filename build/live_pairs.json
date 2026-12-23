@@ -1,0 +1,126 @@
+[
+ {
+  "tag": "replace",
+  "old": [
+   "<p>The evidence base mixes public research (METR’s randomized trial on AI-assisted developers, DORA and GitClear telemetry, Carta and Y Combinator data, the Klarna and Duolingo reversals) with a single named longitudinal case, <b>nebenan.de,</b> Germany’s largest neighborhood network, where the author leads the transformation. Counter-evidence is shown throughout, and the book is explicit about what remains unproven. For thesis purposes, the most load-relevant chapters are Chapter 13 (the transition itself), Chapter 2 (the conversion gap), Chapter 7 (role redesign and its arguments), the three interludes (the seams between argument, structure, function, and process), and Appendix A, which converts the book into a readiness diagnostic and defines readiness as a property of a specific next move rather than of an organization.</p>"
+  ],
+  "new": [
+   "<p>The evidence base mixes public research (METR’s randomized trial on AI-assisted developers, DORA and GitClear telemetry, Carta and Y Combinator data, the Klarna and Duolingo reversals) with a single named longitudinal case, <b>nebenan.de,</b> Germany’s largest neighborhood network, where the author led the transformation in 2026. Counter-evidence is shown throughout, and the book is explicit about what remains unproven. For thesis purposes, the most load-relevant chapters are Chapter 13 (the transition itself), Chapter 2 (the conversion gap), Chapter 7 (role redesign and its arguments), the three interludes (the seams between argument, structure, function, and process), and Appendix A, which converts the book into a readiness diagnostic and defines readiness as a property of a specific next move rather than of an organization.</p>"
+  ]
+ },
+ {
+  "tag": "insert",
+  "old": [],
+  "new": [
+   "<p class=\"draftnote\">The nebenan.de chapters were written during the work, in 2026. “Now” and “as I write” refer to that year.</p>"
+  ]
+ },
+ {
+  "tag": "replace",
+  "old": [
+   "<p>Throughout, I will draw on the transition I lived through at a European community-platform company of roughly a hundred people, anonymized but real: the org-shape fights, the role-description wars, the metrics revolt, the workshop with the dots. Where the story flatters me, be suspicious. Where it doesn’t, it’s probably accurate.</p>"
+  ],
+  "new": [
+   "<p>Throughout, I will draw on the transition I lived through at nebenan.de, a community-platform company of roughly a hundred people, named here, with its people described only by role: the org-shape fights, the role-description wars, the metrics revolt, the workshop with the dots. Where the story flatters me, be suspicious. Where it doesn’t, it’s probably accurate.</p>"
+  ]
+ },
+ {
+  "tag": "replace",
+  "old": [
+   "<p>The room with the eighty pitches and the colored dots is gone now. It took us eighteen months, three org models, one leadership offsite, a metrics rebellion, and more argument than I enjoyed at the time. The chapters ahead are what we learned, what the research says, and what I would do differently.</p>"
+  ],
+  "new": [
+   "<p>The room with the eighty pitches and the colored dots is gone now. Getting this far took most of a year, three org models, one leadership offsite, a metrics rebellion, and more argument than I enjoyed at the time. The work is ongoing: we expect the full vision to take about eighteen months to realize. The chapters ahead are what we learned, what the research says, and what I would do differently.</p>"
+  ]
+ },
+ {
+  "tag": "replace",
+  "old": [
+   "<p>I know, because agile rescued my working life. After a stint managing a system migration alone at a university medical center, I spent eight years with a nationwide Higher Education consulting firm, working with more than a hundred institutions across the United States. The firm had a structural problem that will sound familiar to anyone who lived through big-bang delivery: we would finish a project, leave, and weeks or months later the client would call to say that what we had built did not actually fix their problem, and would we please come back and repair it for free, because that was the agreement. I became the person dispatched to do the repairing. My boss, Rob, once called me the Winston Wolf of Pulp Fiction: the man you call when somebody drops the ball. I spent a lot of that decade flying around the country bringing other people’s projects back on track.</p>"
+  ],
+  "new": [
+   "<p>I know, because agile rescued my working life. After a stint managing a system migration alone at a university medical center, I spent six years with a nationwide Higher Education consulting firm, working with more than a hundred institutions across the United States. The firm had a structural problem that will sound familiar to anyone who lived through big-bang delivery: we would finish a project, leave, and weeks or months later the client would call to say that what we had built did not actually fix their problem, and would we please come back and repair it for free, because that was the agreement. I became the person dispatched to do the repairing. My boss, Rob, once called me the Winston Wolf of Pulp Fiction: the man you call when somebody drops the ball. I spent a lot of that decade flying around the country bringing other people’s projects back on track.</p>"
+  ]
+ },
+ {
+  "tag": "replace",
+  "old": [
+   "<p>For years, the company I helped lead was steered by a single magnificent workbook. Two dozen sheets. Plan, actual, and forecast versions for every year. Each sheet ran to about a thousand rows by sixty monthly columns, and every key row had a named owner. It contained our financials, our user counts, our funnels, our churn, our uptime, our support volumes. It even contained, and I want you to appreciate the purity of this, a set of rows called “Development Process” that tracked the relative share of scarce engineering time allocated to monetization versus growth versus engagement. We were not steering the company by outcomes. <b>We were</b> <b>steering it by the allocation of the ration.</b></p>"
+  ],
+  "new": [
+   "<p>For years before I arrived, nebenan.de was steered by a single magnificent workbook. Two dozen sheets. Plan, actual, and forecast versions for every year. Each sheet ran to about a thousand rows by sixty monthly columns, and every key row had a named owner. It contained our financials, our user counts, our funnels, our churn, our uptime, our support volumes. It even contained, and I want you to appreciate the purity of this, a set of rows called “Development Process” that tracked the relative share of scarce engineering time allocated to monetization versus growth versus engagement. We were not steering the company by outcomes. <b>We were</b> <b>steering it by the allocation of the ration.</b></p>"
+  ]
+ },
+ {
+  "tag": "replace",
+  "old": [
+   "<p>One more thing about the leaders in that dot-voting room. Within eighteen months, most of them were running something recognisably post-agile: fewer, smaller teams with rosters of agents; a betting cadence instead of a pitch bazaar; metrics that read the health of the system instead of the allocation of the ration. Not because a book convinced them. Because the old machine’s costs became impossible to unsee, and because, once you have watched a prototype get built in the time the estimation meeting used to take, you cannot make yourself attend the estimation meeting again.</p>"
+  ],
+  "new": [
+   "<p>One more thing about the leaders in that dot-voting room. Within the year, most of them were on their way to running something recognizably post-agile: fewer, smaller teams with rosters of agents; a betting cadence instead of a pitch bazaar; metrics that read the health of the system instead of the allocation of the ration. Not because a book convinced them. Because the old machine’s costs became impossible to unsee, and because, once you have watched a prototype get built in the time the estimation meeting used to take, you cannot make yourself attend the estimation meeting again.</p>"
+  ]
+ },
+ {
+  "tag": "replace",
+  "old": [
+   "<p>At nebenan.de, Germany’s largest neighborhood network, where I lead the AI transformation, we reached the moment every organization reaches: leadership had opinions about AI before leadership had experience of it. The breakthrough was not a strategy document. It was homework. Coming out of a leadership offsite, every department head was assigned to personally build an AI prototype, not commission one, not review one, build one, before opining further on what the technology could and could not do. The guest list mattered as much as the assignment: every department head meant every department, Marketing and Care alongside Product and Engineering, and the composition of that room turned out to be a preview. The functions in it were not being consulted about the transformation; they were being enrolled in it, and a later chapter shows where the enrollment leads.</p>"
+  ],
+  "new": [
+   "<p>At nebenan.de, Germany’s largest neighborhood network, where I led the AI transformation in 2026, we reached the moment every organization reaches: leadership had opinions about AI before leadership had experience of it. The breakthrough was not a strategy document. It was homework. Coming out of a leadership offsite, every department head was assigned to personally build an AI prototype, not commission one, not review one, build one, before opining further on what the technology could and could not do. The guest list mattered as much as the assignment: every department head meant every department, Marketing and Care alongside Product and Engineering, and the composition of that room turned out to be a preview. The functions in it were not being consulted about the transformation; they were being enrolled in it, and a later chapter shows where the enrollment leads.</p>"
+  ]
+ },
+ {
+  "tag": "replace",
+  "old": [
+   "<p>The marathon I watched most closely ran at Vinted, in the campaign to crack high-value luxury goods. The objective kept slipping, and each new initiative attacked it through the same channel, authenticating the goods, at roughly ten times the cost of the initiative before, until the escalation reached its natural summit: buying an entire company for its authentication operation.<a class=\"fnref\" href=\"#book-fn-77\" id=\"book-ref-77\" aria-label=\"Note 77\">77</a> It did not solve the problem, because the problem was never on the side being authenticated. The bike was sitting there the whole time, and the better answer fit in four words: just fucking pay it. If a buyer finds a purchase inauthentic, refund them and ban the seller; let the reputation system carry the trust signal to buyers, and let the press office carry the message that luxury on Vinted is safe. That answer looks reckless only until you see the inversion it rests on. Luxury resale is a buyer-side problem: sellers will not list and jump through authentication hoops, the platform’s or the buyer’s, unless there is a market waiting to pay. Vinted’s native engine is the opposite dynamic, the flea market, where if the sellers gather, the buyers arrive. A cheap test of indemnification in one category would have surfaced that inversion in a quarter. The expensive attempts never could. Each one was too big to read and too costly to contradict.</p>"
+  ],
+  "new": [
+   "<p>I watched one of these marathons up close, at a large resale marketplace. The goal was high-value luxury goods, and authentication looked like the way in. That was a reasonable read, because buyers fear fakes. But each attempt cost more than the last, and none of them tested whether proof was what buyers lacked. A smaller test was available: promise refunds in one category, ban sellers when a claim holds up, and watch whether demand moves. I can’t prove it would have worked. It would have given us an answer in a quarter.</p>"
+  ]
+ },
+ {
+  "tag": "replace",
+  "old": [
+   "<p>The ladder had a coach before it had these economics. Gil Broza spent years teaching new agile teams a single mantra, <i>Finish Small Valuable Work Together</i>, and naming the antipatterns it suppresses.<a class=\"fnref\" href=\"#book-fn-82\" id=\"book-ref-82\" aria-label=\"Note 82\">82</a> His first antipattern, teams sweating standardized process mechanics that never delighted a customer, is Chapter 1’s argument in a sentence. His third is the one this section circles: the assumption that a solution has to do a bunch of things to be valuable, so teams “take on a feature, whatever its size, and spend weeks on it until they’re ‘done’” instead of evolving it “piecemeal from its Earliest Testable form through its Earliest Usable form and then to its Earliest Lovable form.” That is Mullen’s Law at feature scale, the batching disease fractal all the way down, in a two-week feature as surely as in an acquisition. And Broza supplies the half of the argument the economics misses: frequent wins are how a group becomes a team, because “finishing something valuable provides visible evidence of success, and when that something is small, success is quick to arrive.” The climb to lovable is made of small, finished, valuable steps, each tested against users, each a win the team banks. No long march, no distant summit. Cheap generation makes the mantra easier to obey than it has ever been, and the discipline it protects, <i>finishing</i>, matters more, not less, in an organization suddenly capable of starting everything.</p>"
+  ],
+  "new": [
+   "<p>The ladder had a coach before it had these economics. Gil Broza spent years teaching new agile teams a single mantra, <i>Finish Small Valuable Work Together</i>, and naming the antipatterns it suppresses.<a class=\"fnref\" href=\"#book-fn-82\" id=\"book-ref-82\" aria-label=\"Note 82\">82</a> His first antipattern, teams sweating standardized process mechanics that never delighted a customer, is Chapter 1’s argument in a sentence. His third is the one this section circles: the assumption that a solution has to do a bunch of things to be valuable, so teams “take on a feature, whatever its size, and spend weeks on it until they’re ‘done’” instead of evolving it “piecemeal from its Earliest Testable form through its Earliest Usable form and then to its Earliest Lovable form.” That is Mullen’s Law at feature scale, the batching disease fractal all the way down, in a two-week feature as surely as in a company-wide campaign. And Broza supplies the half of the argument the economics misses: frequent wins are how a group becomes a team, because “finishing something valuable provides visible evidence of success, and when that something is small, success is quick to arrive.” The climb to lovable is made of small, finished, valuable steps, each tested against users, each a win the team banks. No long march, no distant summit. Cheap generation makes the mantra easier to obey than it has ever been, and the discipline it protects, <i>finishing</i>, matters more, not less, in an organization suddenly capable of starting everything.</p>"
+  ]
+ },
+ {
+  "tag": "replace",
+  "old": [
+   "<p>This chapter was drafted in the middle of an argument, and I mean that as a recommendation. In July 2026 I posted four role descriptions to our management circle, rough, annotated, and explicitly unfinished: a Loop Owner, an AI-native product engineer, a platform staff engineer, and an evidence-led designer. The comments came back within days, and the comments were the point. The CEO questioned who owns product strategy. The COO questioned whether the flagship title would survive contact with a job board. An engineering leader pointed at a role the whole set was missing. The Head of Data read one draft and counted most of it as his own department’s work wearing someone else’s badge. Every one of those objections improved the design, and the process they belong to is the subject of this chapter, because the roles question is where the post-agile transition stops being architecture and starts being people’s careers.</p>"
+  ],
+  "new": [
+   "<p>This chapter was drafted in the middle of an argument, and I mean that as a recommendation. In July 2026 I posted four role descriptions to our management circle, rough, annotated, and explicitly unfinished: a Loop Owner, an AI-native product engineer, a platform staff engineer, and an evidence-led designer. The comments came back within days, and the comments were the point. They questioned who owned strategy, whether the flagship title would survive a job board, which role was missing, and whose work one draft described. Every one of those objections improved the design, and the process they belong to is the subject of this chapter, because the roles question is where the post-agile transition stops being architecture and starts being people’s careers.</p>"
+  ]
+ },
+ {
+  "tag": "replace",
+  "old": [
+   "<p>In the last week of April 2026, the future of AI at nebenan.de was decided in the least futuristic way imaginable: by email, about paperwork. Our COO sent the acceptable-use policy and the implementation plan for our agentic-AI rollout to the data-security team of our majority shareholder, and the reply that came back two days later was the kind you frame: a pleasure to read, followed by a short list of improvement points. I answered that the compliments made me happy today and the improvement points would make me happy tomorrow, and I meant it literally, because a governance document that collects improvement points is a governance document somebody intends to keep alive.</p>"
+  ],
+  "new": [
+   "<p>In the last week of April 2026, the future of AI at nebenan.de was decided in the least futuristic way imaginable: by email, about paperwork. We sent the policy and rollout plan out for a data-security review before any tool went on. It came back with a short list of improvements, which I took as good news, because a governance document that collects improvement points is a governance document somebody intends to keep alive.</p>"
+  ]
+ },
+ {
+  "tag": "replace",
+  "old": [
+   "<p>Under the ceremonies runs the transition’s real current: control changing hands. Chapter 8 introduced our trust-transfer guide as the machinery of graduated autonomy; here is the part of it that belongs to the transition story. The guide’s opening move is to name the current state without euphemism: stakeholders had been driving product decisions, not because they were overstepping but because that was rational absent a track record, and the document says so in terms nobody could mistake for diplomacy: “The problem isn’t that stakeholders are controlling. The problem is that PMs haven’t yet given them a reason to let go.” From there it stages the handover: three stages, from guided autonomy through shared ownership to full ownership, each transition gated on written evidence criteria assessed jointly, never on calendar time, with an escalation safety net that shrinks as the evidence accumulates. The guide’s house line has appeared in this book once already and holds the whole model: “Trust is built through reps, not theory.” And its most humane sentence is the one that makes the stages livable: “There is no shame in staying at an earlier stage,” while advancing prematurely and breaking trust is the failure the model exists to prevent.</p>"
+  ],
+  "new": [
+   "<p>Under the ceremonies runs the transition’s real current: control changing hands. Chapter 8 introduced our trust-transfer guide as the machinery of graduated autonomy; here is the part of it that belongs to the transition story. The guide’s opening move is to name the current state without euphemism: stakeholders had been driving product decisions, not because they were overstepping but because that was rational absent a track record, and the document says so. From there it stages the handover: three stages, from guided autonomy through shared ownership to full ownership, each transition gated on written evidence criteria assessed jointly, never on calendar time, with an escalation safety net that shrinks as the evidence accumulates. The guide’s house line has appeared in this book once already and holds the whole model: “Trust is built through reps, not theory.” And its most humane sentence is the one that makes the stages livable: “There is no shame in staying at an earlier stage,” while advancing prematurely and breaking trust is the failure the model exists to prevent.</p>"
+  ]
+ },
+ {
+  "tag": "replace",
+  "old": [
+   "<p>Somewhere around Chapter 6, a reader I have in mind started asking a fair question and has been asking it louder every chapter since: we are not nebenan.de, so how much of this machinery applies at our size? It is the right question, and I have lived enough of the ladder to answer it from the inside. I have been a team of one, keeping a medical school’s systems alive with three hundred support minutes a month. I have consulted for a hundred organizations of every shape. I have worked inside twenty-five thousand at Booking.com, run technical management for two hundred fifty across twelve business units at Vaimo, and I am running the transition this book documents at a company in the middle band. The pattern that survives all of it: <b>the principles are scale-invariant; the playbooks are not.</b> Alignment before autonomy, verification as the ceiling, structure as the multiplier, evidence at the gate: those hold at every size. What you build to honor them changes completely between four people, forty, and four hundred.</p>"
+  ],
+  "new": [
+   "<p>Somewhere around Chapter 6, a reader I have in mind started asking a fair question and has been asking it louder every chapter since: we are not nebenan.de, so how much of this machinery applies at our size? It is the right question, and I have lived enough of the ladder to answer it from the inside. I have been a team of one, keeping a medical school’s systems alive with three hundred support minutes a month. I have consulted for a hundred organizations of every shape. I have worked inside twenty-five thousand at Booking.com, run technical management for two hundred fifty across twelve business units at Vaimo, and I led the transition this book documents at a company in the middle band. The pattern that survives all of it: <b>the principles are scale-invariant; the playbooks are not.</b> Alignment before autonomy, verification as the ceiling, structure as the multiplier, evidence at the gate: those hold at every size. What you build to honor them changes completely between four people, forty, and four hundred.</p>"
+  ]
+ }
+]
