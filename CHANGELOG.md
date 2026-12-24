@@ -136,4 +136,9 @@ history, including the work done before the repository existed.
   themselves (`ENV_LABEL`); `noindex` for test.postagile.net and pages.dev addresses in
   `site/_headers`; the README section "Switching comments on and off, and the test site". The
   log on the moderation page now names the setting that changed and the sharing actions.
+- **Separate passkeys for the test site.** Need: the test site shares the domain postagile.net
+  with the live site but has its own database; a passkey made on one would have replaced the
+  other's on the same device. Input: the variable `PASSKEY_DOMAIN` (test site:
+  `test.postagile.net`). Output: `relyingParty` in `server/admin.js` uses it before `MAIL_DOMAIN`.
+  The live site has no such variable and behaves as before.
 

@@ -58,9 +58,15 @@ const bad = (error, status = 400, extra = {}) => json({ error, ...extra }, statu
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 // The passkeys belong to the site's own domain, so one works on postagile.net and www.postagile.net.
+// Problem: a device keeps one passkey per domain and person. A second deployment under the same
+// domain with its own database (the test site, test.postagile.net) would ask for a passkey for
+// "postagile.net" and "owner" too, and the device would put it in place of the live site's passkey,
+// which the live database then no longer knows. Approach: such a deployment names its own passkey
+// domain in PASSKEY_DOMAIN (the test site: test.postagile.net), so its passkeys are separate ones.
+// Input: the request's host, PASSKEY_DOMAIN, else MAIL_DOMAIN. Output: { id, origin } for WebAuthn.
 function relyingParty(request, env) {
   const url = new URL(request.url);
-  const domain = (env.MAIL_DOMAIN || 'postagile.net').toLowerCase();
+  const domain = (env.PASSKEY_DOMAIN || env.MAIL_DOMAIN || 'postagile.net').toLowerCase();
   const host = url.hostname.toLowerCase();
   return { id: host === domain || host.endsWith('.' + domain) ? domain : host, origin: url.origin };
 }
