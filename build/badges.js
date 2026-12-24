@@ -181,20 +181,28 @@ const load=now=>{if(off)return Promise.resolve();const id=reader();
    Approach: the comments script puts data-c="<comment id>" on each comment. This script asks the
              service once which comments carry which badges, then adds the marks after the name
              (after the Author or Moderator tag when there is one). A MutationObserver on the
-             panel repeats that after every redraw; comments that already have their marks are
-             skipped, so the observer cannot loop. A mark is a button: tapping it opens the panel
+             panel repeats that after every redraw. A mark is a button: tapping it opens the panel
              with that badge explained, because a title tooltip does not exist on a phone.
+   Problem:  a comment's marks can change while the panel stays open. A new comment waits for
+             approval, so it is drawn with the marks its writer had then; when a later answer
+             from the service lists more (or fewer), the marks already on the page are stale.
+   Approach: each set of marks remembers which badges it shows (data-b). On every pass a comment
+             whose marks match the latest answer is skipped, which is also what keeps the
+             observer from looping; one whose marks differ has them removed and drawn again.
              The answer for all comments is the same for every visitor, so the browser may keep
              it for a minute. After the reader's own action it is asked for again with a changing
              query (v=<time>) to get past that stored copy. */
 const cpanel=()=>document.querySelector('aside.cmp');
 const decorate=()=>{const p=cpanel();if(!p)return;
- p.querySelectorAll('li.cm-item[data-c]').forEach(li=>{if(li.querySelector('.bg-chips'))return;
-  const ids=by[li.dataset.c],name=li.querySelector('.cm-by b');if(!ids||!name)return;
-  const box=el('span','bg-chips');
-  ids.forEach(id=>{const b=kinds[id];if(!b)return;const c=el('button','bg-chip');c.type='button';c.title=b.name+': '+b.line;c.setAttribute('aria-label','Badge: '+b.name);c.append(mark(b));
+ p.querySelectorAll('li.cm-item[data-c]').forEach(li=>{
+  /* the badges the latest answer gives this comment, as one string to compare with what is drawn */
+  const ids=(by[li.dataset.c]||[]).filter(id=>kinds[id]),sig=ids.join(' '),old=li.querySelector('.bg-chips');
+  if(old){if(old.dataset.b===sig)return;old.remove();}
+  const name=li.querySelector('.cm-by b');if(!ids.length||!name)return;
+  const box=el('span','bg-chips');box.dataset.b=sig;
+  ids.forEach(id=>{const b=kinds[id],c=el('button','bg-chip');c.type='button';c.title=b.name+': '+b.line;c.setAttribute('aria-label','Badge: '+b.name);c.append(mark(b));
    c.addEventListener('click',()=>openPanel(b));box.append(c);});
-  if(box.firstChild){const tag=li.querySelector('.cm-by .cm-tag');(tag||name).after(box);}});};
+  const tag=li.querySelector('.cm-by .cm-tag');(tag||name).after(box);});};
 const loadMarks=again=>{if(off)return;get('?comments=1'+(again?'&v='+Date.now():'')).then(d=>{if(!d||d.off||!d.ok||!d.by||!d.badges)return;by=d.by;kinds=d.badges;decorate();});};
 const watch=()=>{const p=cpanel();if(p)new MutationObserver(decorate).observe(p,{childList:true,subtree:true});};
 

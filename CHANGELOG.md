@@ -153,3 +153,19 @@ history, including the work done before the repository existed.
   its own problem and approach; the README states the rule; `site/index.html` rebuilt (it carries
   the script and styles with their comments). No code changed: with the comments stripped, the
   four files are identical to the previous commit.
+- **Badge marks next to a name keep up, 24 Dec.** Need: after main gained the rule that a new
+  comment is shown at once with a "Waiting for approval" tag, the walk-through of the badges on a
+  local copy showed the marks next to a commenter's name going stale: they were drawn once per
+  comment and never again while the panel stayed open. Input: the answer of `/api/badges?comments=1`,
+  which the page already fetches again after the reader's own action. Output: `build/badges.js`
+  (`decorate`) redraws a comment's marks when the latest answer lists different badges for it, and
+  removes them when it lists none; `site/index.html` rebuilt.
+
+  Problem space: the marks are added to a panel that another script draws, and a
+  MutationObserver repeats the pass after every change to the panel, including the changes this
+  script makes itself. "Skip a comment that already has marks" kept that from looping, but it
+  also meant a comment could never show a newer set. Approach: each set of marks records which
+  badges it shows (`data-b`). A pass skips a comment whose record equals the latest answer and
+  replaces the marks of one whose record differs, so the observer still comes to rest after one
+  extra pass. Checked in a browser against a local copy of the site and the badge service: one
+  mark while the comment waited, two after it was approved and counted, no errors from the page.
