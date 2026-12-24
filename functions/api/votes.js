@@ -14,13 +14,14 @@
 //         readers can see it; the browser that wrote a comment cannot vote on it.
 //         Votes need no approval and send no email: they carry no text of the reader's own.
 //         The totals reach the page through GET /api/comments.
-import { LIMITS, json, clean, hmac, moderationMode } from '../../server/lib.js';
+import { LIMITS, json, clean, hmac, moderationMode, commentsOn } from '../../server/lib.js';
 
 const sha = async (t) =>
   [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
 
 export async function onRequestPost({ request, env }) {
-  if (!env.DB) return json({ error: 'Votes are not switched on yet.' }, 503);
+  // thumbs are part of the comments feature and go off with it (server/lib.js commentsOn)
+  if (!env.DB || !(await commentsOn(env))) return json({ error: 'Votes are switched off for now.' }, 503);
   const url = new URL(request.url);
   const origin = request.headers.get('origin');
   if (origin && origin !== url.origin) return json({ error: 'Votes can only be sent from the site itself.' }, 403);

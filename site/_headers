@@ -9,3 +9,14 @@
   X-Robots-Tag: noindex, nofollow
   Referrer-Policy: same-origin
   Cache-Control: no-store
+
+# The test site and the preview addresses are copies of the whole book: keep them out of search engines.
+# Need:   Adam asked (2026-12-24) for a test site for QA; a second indexed copy would compete with the live one.
+# Input:  any request to test.postagile.net or to an address under pages.dev.
+# Output: X-Robots-Tag: noindex on those responses. The live site (www.postagile.net, postagile.net) is not matched.
+https://test.postagile.net/*
+  X-Robots-Tag: noindex
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

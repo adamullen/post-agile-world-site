@@ -115,9 +115,10 @@ Cloudflare setup (account-side, not created by a push):
 |---|---|---|
 | D1 database | `postagile-comments` | production, binding `DB` |
 | D1 database | `postagile-comments-preview` | preview deployments, binding `DB` |
+| D1 database | `postagile-comments-test` | the test site (Pages project `postagile-test`), binding `DB` |
 | Worker | `postagile-mailer` (`worker/mailer.js`, bindings `EMAIL` send_email and `TO_ADDRESS`) | service binding `MAILER` |
 | Turnstile widget | `postagile.net comments` | `TURNSTILE_SITEKEY`, `TURNSTILE_SECRET` |
-| Pages variables | `MOD_SECRET`, `MODERATION` (unset or `badge`; `hold` hides new comments), `AUTO_APPROVE_HOURS` (optional, default 48), `MAIL_DOMAIN`, `ENV_LABEL` (preview only), `GOOGLE_CLIENT_ID` (turns Google sign-in on), `OIDC_EXTRA` (optional), `LINKEDIN_CLIENT_ID` and the secret `LINKEDIN_CLIENT_SECRET` (together they turn reader sign-in on) | the functions |
+| Pages variables | `MOD_SECRET`, `MODERATION` (unset or `badge`; `hold` hides new comments), `AUTO_APPROVE_HOURS` (optional, default 48), `COMMENTS` (`off` switches comments off), `MAIL_DOMAIN`, `ENV_LABEL` (`preview`, `test`; unset on the live site), `GOOGLE_CLIENT_ID` (turns Google sign-in on), `OIDC_EXTRA` (optional), `LINKEDIN_CLIENT_ID` and the secret `LINKEDIN_CLIENT_SECRET` (together they turn reader sign-in on) | the functions |
 
 The functions deploy with the site on every push (Pages reads `functions/` at the repository
 root). The mailer Worker and the database tables do not: after changing `worker/mailer.js`
@@ -127,6 +128,34 @@ and rebuild; stored comments stay in the database.
 
 Local test: `npx wrangler pages dev site` from a folder with a `wrangler.toml` that binds a
 local D1 database as `DB` and sets `MOD_SECRET`; without `MAILER` no email is sent.
+
+### Switching comments on and off, and the test site
+
+Need: Adam asked (24 December 2026) for a test site for QA, so that trying things out does not
+clutter the live site, and for comments to be off on the live site for now.
+
+The switch. Every site serves the same static page, so whether comments are on is decided by
+the deployment at run time (`commentsOn` in `server/lib.js`): the row `comments` in table
+`settings` (`on` or `off`), and without that row the variable `COMMENTS` (`off` switches them
+off). When off, `GET /api/comments` answers `{ off: true }`, comments and thumbs are refused,
+and the page shows no highlights, toolbar or invitations (the invitations are hidden until the
+page gets the class `cm-on`). Stored comments stay, and the moderation page keeps working.
+Change it on the moderation page (Settings, admins only), or in the database:
+
+```sql
+INSERT INTO settings (key, value) VALUES ('comments', 'off')   -- or 'on'
+  ON CONFLICT(key) DO UPDATE SET value = excluded.value;
+```
+
+The test site. `https://test.postagile.net` is a second Cloudflare Pages project,
+`postagile-test`, connected to this repository. It deploys `main` on every push, like the live
+site, and builds no previews. It has its own database (`postagile-comments-test`), its own
+`MOD_SECRET`, the same Turnstile widget and mailer, and `ENV_LABEL=test`, which puts a
+"test site" label in a corner of the page and `[test]` in the subject of its emails. Its
+moderation page is `https://test.postagile.net/admin/`, with its own passkeys and people.
+`site/_headers` keeps the test site and all `pages.dev` addresses out of search engines.
+Work that is not on `main` yet is tried on the branch previews of the live project, which use
+`postagile-comments-preview`.
 
 ### Reader sign-in with LinkedIn
 

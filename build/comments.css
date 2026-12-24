@@ -98,5 +98,9 @@
 .cm-form input[type=radio],.cm-form input[type=checkbox]{flex:none;width:22px;height:22px;padding:0;margin:0;accent-color:var(--ink,#111)}
 .cm-as .btn{justify-self:start}
 .cm-as .cm-lo{justify-self:start;border:0;border-bottom:2px solid var(--ink,#111);background:none;padding:0;color:var(--ink,#111);font:700 13.5px/1.4 var(--font-sans,Inter,Arial,sans-serif);cursor:pointer}
-@media print{.cm-pop,.cmp,.cm-count,.cm-invite,.cm-hint,.cm-b{display:none!important}.rbody mark.cmk{background:none;border:0}}
+/* invitations show only where comments are switched on (comments.js sets cm-on on <html>) */
+html:not(.cm-on) .cm-invite,html:not(.cm-on) .cm-home{display:none}
+/* corner label on a site that names itself as test or preview */
+.cm-test{position:fixed;z-index:24;left:0;bottom:0;padding:5px 9px;background:var(--signal,#ff4a1c);color:var(--on-signal,#111);font:700 10.5px/1.2 var(--font-sans,Inter,Arial,sans-serif);letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+@media print{.cm-test,.cm-pop,.cmp,.cm-count,.cm-invite,.cm-hint,.cm-b{display:none!important}.rbody mark.cmk{background:none;border:0}}
 /* /COMMENTS-CSS */

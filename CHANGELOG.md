@@ -126,3 +126,14 @@ history, including the work done before the repository existed.
   `functions/api/votes.js` takes `{ comment, value, voter }`, `GET /api/comments` carries `up`
   and `down` per comment, the thumbs in the panel, the counts on the moderation page. The
   browser that wrote a comment cannot vote on it; deleting a comment deletes its thumbs.
+- **Switch for comments, and a test site.** Need: Adam asked for a test instance so that QA does
+  not clutter the live site, and for comments to be off on the live site for now. Input: the row
+  `comments` in table `settings` of each deployment's database, or the variable `COMMENTS`; a
+  second Cloudflare Pages project. Output: `commentsOn` in `server/lib.js`, checked by
+  `functions/api/comments.js`, `votes.js` and `server/readers.js`; the switch on the moderation
+  page (Settings); invitations that stay hidden until the page learns comments are on
+  (`build/comments.py`, `comments.css`, `comments.js`); a corner label on deployments that name
+  themselves (`ENV_LABEL`); `noindex` for test.postagile.net and pages.dev addresses in
+  `site/_headers`; the README section "Switching comments on and off, and the test site". The
+  log on the moderation page now names the setting that changed and the sharing actions.
+
