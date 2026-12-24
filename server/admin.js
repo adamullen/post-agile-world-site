@@ -11,6 +11,13 @@
 //                             { id, name, clientId, authorize, jwks, issuers: [..] } (see PROVIDERS)
 // Output: JSON. Signing in sets a session cookie; every change is written to the admin_log table.
 //
+// Sharing on social media (added 2026-12-24). Adam asked for a consent checkbox on the comment form
+// and "a simple back end system for managing it", private to him. The answer is comments.share.
+// The right "social" (admins only) shows who agreed and allows three actions on a comment, all
+// through POST comment: share-mark { note } records that it was shared and where, share-unmark
+// takes that record back, share-withdraw sets the consent to "no" when a writer changes their mind.
+// Nothing here can switch a consent on: only the writer's own tick does that.
+//
 // Ways to sign in:
 //   passkey     WebAuthn. Only the public key is stored. Anyone on the list can add one once signed in.
 //   link        a one-time link. The owner's is emailed through the mailer Worker, which can only
@@ -23,7 +30,7 @@ import { LIMITS, json, esc, clean, newId, moderationMode, autoHours, settle } fr
 
 // What each role may do. A new role is one more line here.
 export const CAN = {
-  admin: ['view', 'approve', 'remove', 'reply', 'edit', 'delete', 'emails', 'settings', 'people', 'log'],
+  admin: ['view', 'approve', 'remove', 'reply', 'edit', 'delete', 'emails', 'settings', 'people', 'log', 'social'],
   moderator: ['view', 'approve', 'remove', 'reply'],
 };
 const can = (me, what) => !!me && (CAN[me.role] || []).includes(what);
@@ -371,7 +378,9 @@ async function redeem(env, b) {
 async function data(env, me) {
   await settle(env);
   const mode = await moderationMode(env);
-  const cols = `id, thread, chapter, place, quote, name, body, status, author, flags, created_at, decided_at${can(me, 'emails') ? ', email' : ''}`;
+  const cols = `id, thread, chapter, place, quote, name, body, status, author, flags, created_at, decided_at, via,
+    (SELECT COUNT(*) FROM comment_votes v WHERE v.comment = comments.id AND v.value = 1) AS up,
+    (SELECT COUNT(*) FROM comment_votes v WHERE v.comment = comments.id AND v.value = -1) AS down${can(me, 'emails') ? ', email' : ''}${can(me, 'social') ? ', share, shared_at, shared_note' : ''}`;
   const [comments, votes, keys] = await env.DB.batch([
     env.DB.prepare(`SELECT ${cols} FROM comments ORDER BY created_at DESC LIMIT 2000`),
     env.DB.prepare(
@@ -433,9 +442,30 @@ async function commentAction(env, me, b) {
   } else if (action === 'delete') {
     if (!can(me, 'delete')) return no();
     // deleting the comment that opened a thread deletes the thread
-    if (c.thread === c.id) await env.DB.prepare('DELETE FROM comments WHERE thread = ?').bind(id).run();
-    else await env.DB.prepare('DELETE FROM comments WHERE id = ?').bind(id).run();
+    // its thumbs go with it
+    if (c.thread === c.id) await env.DB.batch([
+      env.DB.prepare('DELETE FROM comment_votes WHERE comment IN (SELECT id FROM comments WHERE thread = ?)').bind(id),
+      env.DB.prepare('DELETE FROM comments WHERE thread = ?').bind(id)]);
+    else await env.DB.batch([
+      env.DB.prepare('DELETE FROM comment_votes WHERE comment = ?').bind(id),
+      env.DB.prepare('DELETE FROM comments WHERE id = ?').bind(id)]);
     await log(env, me, 'delete', id, who);
+  } else if (action === 'share-mark') {
+    // record that the comment went out on social media, and where
+    if (!can(me, 'social')) return no();
+    if (!c.share) return bad('The writer did not agree to sharing this comment.', 400);
+    if (c.status !== 'public') return bad('Approve the comment before sharing it.', 400);
+    const note = clean(b.note, 200);
+    await env.DB.prepare('UPDATE comments SET shared_at = ?, shared_note = ? WHERE id = ?').bind(now, note, id).run();
+    await log(env, me, 'share.mark', id, `${note ? note + ' · ' : ''}${who}`);
+  } else if (action === 'share-unmark') {
+    if (!can(me, 'social')) return no();
+    await env.DB.prepare("UPDATE comments SET shared_at = '', shared_note = '' WHERE id = ?").bind(id).run();
+    await log(env, me, 'share.unmark', id, who);
+  } else if (action === 'share-withdraw') {
+    // the writer changed their mind; a record of an earlier share stays, so it can still be taken down
+    if (!can(me, 'social')) return no();
+    if (c.share) { await env.DB.prepare('UPDATE comments SET share = 0 WHERE id = ?').bind(id).run(); await log(env, me, 'share.withdraw', id, who); }
   } else return bad('Not found.', 404);
   return json({ ok: true });
 }

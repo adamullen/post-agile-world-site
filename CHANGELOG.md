@@ -105,3 +105,24 @@ history, including the work done before the repository existed.
   know which browser wrote a comment; until now only votes carried that. Output: column
   `comments.reader`, sent by `build/comments.js` with each comment and never returned;
   `data-c="<comment id>"` on each comment in the panel.
+- **Consent for social media and the Social tab.** Need: Adam asked for a checkbox along the
+  lines of "I consent to my comment being shared on social media" and a simple back end for
+  managing it, private to him, usable on the web and from his Claude sessions. Input: the
+  reader's tick. Output: the unticked box on every comment form (`build/comments.js`), columns
+  `comments.share`, `shared_at`, `shared_note`, a line in the email notice (`server/lib.js`),
+  the right `social` and the actions share-mark, share-unmark and share-withdraw
+  (`server/admin.js`), the tab Social on `/admin/` with "Copy for a post" (no link in the text),
+  and the SQL for the same in the README. The answer is never sent to browsers, and no one but
+  the writer can switch a consent on.
+- **Anonymous or LinkedIn.** Need: Adam asked that people comment either anonymously or with
+  their LinkedIn account, using LinkedIn's federated login. Input: a LinkedIn developer app
+  (client id and secret as Pages variables), once it exists. Output: `server/readers.js` and
+  `functions/api/auth/[[path]].js` (authorization code flow, name only), tables `readers` and
+  `reader_sessions`, columns `comments.via` and `account`, the "Comment as" choice and the
+  LinkedIn mark in `build/comments.js`; the draft survives the trip to LinkedIn. Without the
+  variables the sign-in is off: the name field is optional and an empty one posts as Anonymous.
+- **Thumbs on comments and replies.** Need: Adam asked that comments and replies can be voted
+  on as well. Input: a reader's click on a thumb under a comment. Output: table `comment_votes`,
+  `functions/api/votes.js` takes `{ comment, value, voter }`, `GET /api/comments` carries `up`
+  and `down` per comment, the thumbs in the panel, the counts on the moderation page. The
+  browser that wrote a comment cannot vote on it; deleting a comment deletes its thumbs.

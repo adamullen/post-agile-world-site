@@ -4,6 +4,10 @@
    Input:  GET /admin/api/state (who is signed in, which sign-ins exist) and /admin/api/data
            (comments, votes, people, log, settings, as far as the role allows); the person's clicks;
            ?link=<token> from a sign-in link; #id_token=… when a federated sign-in returns.
+   Social: the tab "Social" (admins only) is the place to manage the consent readers give with
+           the box "I consent to my comment being shared on social media": who agreed, copy a
+           comment as text for a post, note where it was shared, and withdraw a consent when a
+           writer asks. It cannot switch a consent on; only the writer's own tick does that.
    Output: the page, drawn with DOM calls only (reader text is never parsed as HTML), and POSTs
            to /admin/api/* for every change. What a role may do is decided on the server; this
            script only hides what the server would refuse. */
@@ -134,8 +138,11 @@ const card = (c, roots) => {
   const msg = el('p', { class: 'msg', role: 'status' }), slot = el('div', { class: 'slot' });
   const shown = (c.status === 'public' || (c.status === 'pending' && D.moderation === 'badge')) && root && (root.status === 'public' || (root.status === 'pending' && D.moderation === 'badge'));
   const by = el('p', { class: 'by' }, el('b', {}, c.name),
-    c.author === 1 ? el('span', { class: 'tag' }, 'Author') : c.author ? el('span', { class: 'tag' }, 'Moderator') : null,
-    el('span', { class: 'tag ' + c.status }, STATUS[c.status] || c.status), el('span', {}, when(c.created_at)), el('span', {}, c.place || c.chapter));
+    c.author === 1 ? el('span', { class: 'tag' }, 'Author') : c.author ? el('span', { class: 'tag' }, 'Moderator') : c.via === 'linkedin' ? el('span', { class: 'tag pending', title: 'Signed in with LinkedIn. LinkedIn does not verify identities.' }, 'LinkedIn') : null,
+    el('span', { class: 'tag ' + c.status }, STATUS[c.status] || c.status),
+    c.share ? el('span', { class: 'tag pending', title: 'The writer agreed to sharing on social media' }, c.shared_at ? 'Shared' : 'May be shared') : null,
+    el('span', {}, when(c.created_at)), el('span', {}, c.place || c.chapter),
+    c.up || c.down ? el('span', {}, 'Thumbs: ' + c.up + ' up, ' + c.down + ' down') : null);
   let why = '';
   if (c.status === 'pending') why = D.moderation === 'badge' ? 'On the site with the "Waiting for approval" badge. Approved automatically ' + until(Date.parse(c.created_at) + D.hours * 3600e3) + '.' : 'Hidden until it is approved.';
   else if (c.status === 'quarantined') why = 'Hidden. Held because: ' + (c.flags || 'it looked like spam') + '. Never approved automatically.';
@@ -185,6 +192,56 @@ const commentsView = (status) => {
     const rows = D.comments.filter((c) => c.status === status && (!qq || [c.name, c.body, c.quote, c.place, c.email || ''].join('\n').toLowerCase().includes(qq)));
     return el('div', { id: 'list' }, rows.length ? rows.map((c) => card(c, roots)) : el('p', { class: 'empty' }, qq ? 'Nothing matches that search.' : empty));
   }
+};
+
+/* ---------- Social: comments whose writers agreed to sharing on social media ---------- */
+/* the text for a post: the comment, who said it and the passage. No link: the owner adds links himself. */
+const postText = (c) => '"' + c.body + '"\n\n' + (c.name === 'Anonymous' ? 'A reader' : c.name) + ', on this passage from ' + (c.place || 'the book') + ':\n"' + c.quote + '"';
+const threadLink = (c) => location.origin + '/?comment=' + encodeURIComponent(c.thread) + '#' + encodeURIComponent(c.chapter);
+const socialCard = (c) => {
+  const msg = el('p', { class: 'msg', role: 'status' }), slot = el('div', { class: 'slot' });
+  const acts = el('div', { class: 'acts' });
+  const b = (label, cls, fn) => acts.append(el('button', { type: 'button', class: cls, on: { click: fn } }, label));
+  /* copies, and also shows the text so it can be selected by hand where copying is blocked */
+  const copy = (text) => async () => {
+    const box = el('textarea', { readOnly: true, value: text, rows: Math.min(10, text.split('\n').length + 3) });
+    slot.replaceChildren(box);
+    try { await navigator.clipboard.writeText(text); say(msg, 'Copied.'); } catch (e) { box.select(); say(msg, 'Select the text and copy it.'); }
+  };
+  b('Copy for a post', '', copy(postText(c)));
+  b('Copy link', 'sec', copy(threadLink(c)));
+  if (!c.shared_at) {
+    if (c.status === 'public') b('Mark as shared', 'sec', () => {
+      const note = el('input', { maxLength: 200, placeholder: 'For example: LinkedIn post, 7 January' });
+      slot.replaceChildren(el('label', {}, 'Where it was shared (optional)', note), el('div', { class: 'row' },
+        el('button', { type: 'button', on: { click: (e) => act(e.currentTarget, msg, { id: c.id, action: 'share-mark', note: note.value }) } }, 'Save'),
+        el('button', { type: 'button', class: 'sec', on: { click: () => slot.replaceChildren() } }, 'Cancel')));
+      note.focus();
+    });
+  } else b('Not shared after all', 'sec', (e) => act(e.currentTarget, msg, { id: c.id, action: 'share-unmark' }));
+  if (c.share) b('Withdraw consent', 'danger', (e) => { const t = e.currentTarget;
+    if (t.dataset.sure) return act(t, msg, { id: c.id, action: 'share-withdraw' });
+    t.dataset.sure = '1'; t.textContent = 'Click again: the writer no longer agrees';
+    setTimeout(() => { if (document.contains(t)) { delete t.dataset.sure; t.textContent = 'Withdraw consent'; } }, 5000); });
+  return el('article', { class: 'c' },
+    el('p', { class: 'by' }, el('b', {}, c.name), c.via === 'linkedin' ? el('span', { class: 'tag pending' }, 'LinkedIn') : null,
+      c.status !== 'public' ? el('span', { class: 'tag ' + c.status }, STATUS[c.status] || c.status) : null,
+      !c.share ? el('span', { class: 'tag off' }, 'Consent withdrawn') : null,
+      el('span', {}, when(c.created_at)), el('span', {}, c.place || c.chapter), c.up || c.down ? el('span', {}, 'Thumbs: ' + c.up + ' up, ' + c.down + ' down') : null),
+    c.shared_at ? el('p', { class: 'why' }, 'Shared on ' + when(c.shared_at) + (c.shared_note ? ': ' + c.shared_note : '.') + (!c.share ? ' The writer has since withdrawn consent, so take the post down.' : '')) : null,
+    el('blockquote', { class: 'q', title: c.quote }, c.quote.length > 260 ? c.quote.slice(0, 260) + '…' : c.quote),
+    el('p', { class: 'body' }, c.body), acts, msg, slot);
+};
+const socialView = () => {
+  const readers = D.comments.filter((c) => !c.author), agreed = readers.filter((c) => c.share);
+  const ready = agreed.filter((c) => c.status === 'public' && !c.shared_at), done = D.comments.filter((c) => c.shared_at);
+  const waiting = agreed.filter((c) => c.status === 'pending' && !c.shared_at).length;
+  return [el('p', { class: 'quiet' }, agreed.length + ' of ' + readers.length + ' reader comments carry the tick "I consent to my comment being shared on social media". Only admins see this tab. A consent can be withdrawn here; it cannot be given here.'),
+    el('h2', {}, 'Ready to share'),
+    ready.length ? ready.map(socialCard) : el('p', { class: 'empty' }, 'No approved comment with consent is waiting to be shared.'),
+    waiting ? el('p', { class: 'quiet' }, waiting + (waiting === 1 ? ' more comment with consent is' : ' more comments with consent are') + ' still waiting for approval. Approved ones move up here.') : null,
+    el('h2', {}, 'Shared'),
+    done.length ? done.map(socialCard) : el('p', { class: 'empty' }, 'Nothing is marked as shared yet.')].flat().filter(Boolean);
 };
 
 const votesView = () => [el('h2', {}, 'Most voted passages'),
@@ -274,6 +331,7 @@ const appView = () => {
   meBox.replaceChildren(el('span', {}, u.name + ' · ' + (ROLE[u.role] || u.role)), el('button', { type: 'button', class: 'link', on: { click: async () => { try { await api('signout', {}); } catch (e) { /* signed out anyway */ } S = await api('state'); D = null; draw(); } } }, 'Sign out'));
   const count = (st) => D.comments.filter((c) => c.status === st).length;
   const tabs = TABS.map(([id, label, st]) => [id, label, st === 'pending' || st === 'quarantined' ? count(st) : 0]);
+  if (can('social')) tabs.push(['social', 'Social', D.comments.filter((c) => c.share && c.status === 'public' && !c.shared_at).length]);
   tabs.push(['votes', 'Votes', 0]);
   if (can('people')) tabs.push(['people', 'People', 0]);
   if (can('log')) tabs.push(['log', 'Log', 0]);
@@ -281,7 +339,7 @@ const appView = () => {
   if (!tabs.some((t) => t[0] === tab)) tab = 'waiting';
   const bar = el('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, label, n]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === id), on: { click: () => { tab = id; query = ''; draw(); } } }, label, n ? el('span', { class: 'n' }, String(n)) : null)));
   const st = (TABS.find((t) => t[0] === tab) || [])[2];
-  const body = st ? commentsView(st) : tab === 'votes' ? votesView() : tab === 'people' ? peopleView() : tab === 'log' ? logView() : youView();
+  const body = st ? commentsView(st) : tab === 'social' ? socialView() : tab === 'votes' ? votesView() : tab === 'people' ? peopleView() : tab === 'log' ? logView() : youView();
   const top = [];
   if (flash) { top.push(el('p', { class: 'note', role: 'status' }, flash)); flash = ''; }
   if (!u.passkeys && hasPasskeys && tab !== 'you') {
