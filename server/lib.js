@@ -5,7 +5,8 @@
 //         for when a waiting comment counts as approved (moderationMode, settle).
 // Input:  the request's fields and the bindings listed below.
 // Output: helpers (clean, suspicion, hmac, modToken, verifyTurnstile …) and notify(), which
-//         builds the tagged email for a comment and hands it to the mailer Worker.
+//         builds the tagged email for a comment and hands it to the mailer Worker. The email also
+//         says how the writer was identified and whether they ticked the consent box for social media.
 //
 // Bindings the functions expect:
 //   DB                 D1 database with server/schema.sql applied
@@ -140,6 +141,9 @@ export async function notify(env, origin, c) {
       : c.shown
       ? `On the site now with a "Waiting for approval" badge. It is approved automatically ${hours} hours after it was posted unless someone approves or removes it first.`
       : 'Waiting for you. It is not on the site until it is approved.';
+  // who it is from, and whether they ticked the consent box for social media
+  const who = c.via === 'linkedin' ? 'Signed in with LinkedIn (LinkedIn does not verify identities).' : c.name === 'Anonymous' ? 'Posted anonymously.' : 'The name was typed in by the writer.';
+  const sharing = c.share ? 'They agreed that this comment may be shared on social media.' : 'They did not agree to sharing on social media.';
   const action = c.status === 'public' ? 'Reply in public or remove it' : 'Approve, reply or remove it';
   const subject = `${label}${T.subject} ${c.name} ${isReply ? 'replied' : 'commented'} on ${where}`;
 
@@ -153,6 +157,7 @@ export async function notify(env, origin, c) {
     'The comment:',
     c.body,
     '',
+    `${who} ${sharing}`,
     c.email ? `Their email (not shown on the site): ${c.email}. Replying to this message writes to them directly.` : 'They left no email address.',
     modUrl ? `${action}: ${modUrl}` : '',
     queueUrl ? `Everything waiting: ${queueUrl}` : '',
@@ -168,6 +173,7 @@ export async function notify(env, origin, c) {
 <blockquote style="margin:0 0 14px;padding:10px 14px;border-left:6px solid #ff4a1c;background:#f0f0eb;color:#44443f">${esc(c.quote)}</blockquote>
 <p style="margin:0 0 18px;white-space:pre-wrap">${esc(c.body)}</p>
 ${modUrl ? `<p style="margin:0 0 10px"><a href="${esc(modUrl)}" style="${btn}">${esc(action)}</a></p>` : ''}
+<p style="margin:0 0 6px;color:#5c5c57;font-size:14px">${esc(who)} <b>${esc(sharing)}</b></p>
 <p style="margin:0 0 6px;color:#5c5c57;font-size:14px">${c.email ? `Their email, not shown on the site: <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>. Replying to this message writes to them directly.` : 'They left no email address.'}</p>
 <p style="margin:0 0 6px;color:#5c5c57;font-size:14px">${queueUrl ? `<a href="${esc(queueUrl)}" style="color:#5c5c57">Everything waiting</a> · ` : ''}<a href="${esc(origin)}/admin/" style="color:#5c5c57">The moderation page</a></p>
 <p style="margin:14px 0 0;color:#5c5c57;font-size:12px">Tag: ${esc(T.subject.slice(1, -1))}</p>

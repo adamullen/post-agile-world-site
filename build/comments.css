@@ -4,8 +4,10 @@
            so the rules also hold without it.
    Output: styles for mark.cmk (highlight), .cm-b (the count badge after a highlight), .cm-pop (the
            toolbar at a selection), .cmp (the panel), .cm-votes (the thumbs in the panel), .cm-count
-           (count under a chapter title), .cm-invite (the invitation in the reader head) and
-           .cm-hint (the one-time pointer at the bottom of the screen).
+           (count under a chapter title), .cm-invite (the invitation in the reader head),
+           .cm-hint (the one-time pointer at the bottom of the screen), .cm-cv (the thumbs on a
+           single comment), .cm-tag.li (the LinkedIn mark next to a name), .cm-as (the choice
+           between a LinkedIn name and Anonymous) and .cm-check (the consent box).
    Injected into the page styles by build/comments.py. */
 .cm-invite{display:flex;gap:var(--space-3,12px);align-items:flex-start;max-width:70ch;margin:var(--space-5,28px) 0 var(--space-4,20px);padding:var(--space-3,12px) var(--space-4,20px);border:2px solid var(--ink,#111);border-left-width:6px;font-size:17px;line-height:1.45}
 .cm-invite b{font-family:var(--font-display,Archivo,Arial,sans-serif);font-weight:900}
@@ -77,5 +79,24 @@
 .cm-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .cm-ts:empty{display:none}
 @media(max-width:760px){.cmp{top:auto;left:0;width:100%;max-height:82vh;border-left:0;border-top:6px solid var(--ink,#111)}.cm-invite{font-size:16px}}
+/* thumbs on a single comment or reply, smaller than the passage thumbs above them */
+.cm-cv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.cm-cv button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:2px solid var(--hairline,#d9d9d2);border-radius:0;background:transparent;color:var(--ink,#111);font:700 13.5px/1 var(--font-sans,Inter,Arial,sans-serif);cursor:pointer}
+.cm-cv button:hover{border-color:var(--ink,#111)}
+.cm-cv button[aria-pressed=true]{background:var(--ink,#111);border-color:var(--ink,#111);color:var(--on-ink,#fafaf7)}
+.cm-cv button[disabled]{opacity:.6;cursor:default}
+.cm-cv svg{width:15px;height:15px}
+.cm-cv .cm-msg{font-size:13.5px;min-height:0;margin:0}
+/* the mark next to a name that came from a LinkedIn sign-in */
+.cm-tag.li{background:transparent;color:var(--ink,#111);border:2px solid var(--ink,#111);padding:1px 5px}
+/* "Comment as" (LinkedIn name or Anonymous) and the consent box in the form */
+.cm-as{border:0;margin:0;padding:0;min-width:0;display:grid;gap:8px}
+.cm-as legend{font-weight:700;font-size:14.5px;padding:0;margin-bottom:6px}
+.cm-form .cm-as label,.cm-form label.cm-check{display:flex;align-items:center;gap:10px;font-weight:400;font-size:15px;line-height:1.4}
+.cm-form label.cm-check{align-items:flex-start}
+.cm-form .cm-as label span,.cm-form label.cm-check span{color:var(--ink,#111)}
+.cm-form input[type=radio],.cm-form input[type=checkbox]{flex:none;width:22px;height:22px;padding:0;margin:0;accent-color:var(--ink,#111)}
+.cm-as .btn{justify-self:start}
+.cm-as .cm-lo{justify-self:start;border:0;border-bottom:2px solid var(--ink,#111);background:none;padding:0;color:var(--ink,#111);font:700 13.5px/1.4 var(--font-sans,Inter,Arial,sans-serif);cursor:pointer}
 @media print{.cm-pop,.cmp,.cm-count,.cm-invite,.cm-hint,.cm-b{display:none!important}.rbody mark.cmk{background:none;border:0}}
 /* /COMMENTS-CSS */
