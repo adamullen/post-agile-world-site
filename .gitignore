@@ -3,3 +3,5 @@ build/book2.json
 build/fragment.html
 build/sections.json
 __pycache__/
+# output of local test runs
+*.log
