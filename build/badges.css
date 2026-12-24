@@ -32,6 +32,15 @@
    to the invitation and not as a second call to action. */
 .bg-entry{display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--space-3,12px);max-width:70ch;margin:calc(-1*var(--space-2,8px)) 0 var(--space-4,20px);font-size:14.5px;line-height:1.4;color:var(--caption,#5c5c57)}
 .bg-entry[hidden],.bgp[hidden],.bg-toast[hidden]{display:none}
+/* Problem:  comments can be switched off for a site (the live site has them off for now). With
+             them off there are no thumbs and no comment forms, so there is nothing a reader can
+             do to earn a badge, and a line inviting them to would lead nowhere.
+   Approach: follow the comments script's own signal. It puts the class cm-on on <html> only when
+             the site answers that comments are on; without that class the "Your badges" line and
+             the new-badge notice stay hidden, exactly like the comment invitations. The panel
+             and the marks need no rule: they can only be reached through that line, the notice
+             or a comment, none of which is on the page then. */
+html:not(.cm-on) .bg-entry,html:not(.cm-on) .bg-toast{display:none}
 .bg-open,.bg-x{background:none;border:0;border-bottom:2px solid var(--signal,#ff4a1c);border-radius:0;padding:8px 0 2px;min-height:0;font:700 15px/1.3 var(--font-sans,Inter,Arial,sans-serif);color:var(--ink,#111);cursor:pointer}
 .bg-open:hover{background:color-mix(in srgb,var(--signal,#ff4a1c) 20%,transparent)}
 .bg-x{border-bottom-color:var(--ink,#111);min-height:44px;padding:0}

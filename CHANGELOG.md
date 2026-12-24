@@ -185,3 +185,16 @@ history, including the work done before the repository existed.
   replaces the marks of one whose record differs, so the observer still comes to rest after one
   extra pass. Checked in a browser against a local copy of the site and the badge service: one
   mark while the comment waited, two after it was approved and counted, no errors from the page.
+- **Badges keep quiet where comments are off, 24 Dec.** Need: comments can now be switched off
+  per site, and are off on the live site for now. With them off a reader has no thumbs and no
+  comment form, so the "Your badges" line would invite people to something they cannot do. Input:
+  the class `cm-on` that `build/comments.js` puts on `<html>` only where comments are on. Output:
+  one rule in `build/badges.css` that keeps the "Your badges" line and the new-badge notice hidden
+  without that class; `site/index.html` rebuilt.
+
+  Problem space: the badges script and the comments script are separate and neither calls the
+  other, yet the badges only make sense where the comments are available. Approach: use the
+  signal the comments script already gives to its own invitations rather than add a second
+  switch. The panel and the marks next to names need no rule, because they can only be reached
+  through that line, the notice or a comment. Checked in a browser on a local copy with comments
+  switched off and on.
