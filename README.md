@@ -118,7 +118,7 @@ Cloudflare setup (account-side, not created by a push):
 | D1 database | `postagile-comments-test` | the test site (Pages project `postagile-test`), binding `DB` |
 | Worker | `postagile-mailer` (`worker/mailer.js`, bindings `EMAIL` send_email and `TO_ADDRESS`) | service binding `MAILER` |
 | Turnstile widget | `postagile.net comments` | `TURNSTILE_SITEKEY`, `TURNSTILE_SECRET` |
-| Pages variables | `MOD_SECRET`, `MODERATION` (unset or `badge`; `hold` hides new comments), `AUTO_APPROVE_HOURS` (optional, default 48), `COMMENTS` (`off` switches comments off), `MAIL_DOMAIN`, `ENV_LABEL` (`preview`, `test`; unset on the live site), `GOOGLE_CLIENT_ID` (turns Google sign-in on), `OIDC_EXTRA` (optional), `LINKEDIN_CLIENT_ID` and the secret `LINKEDIN_CLIENT_SECRET` (together they turn reader sign-in on) | the functions |
+| Pages variables | `MOD_SECRET`, `MODERATION` (unset or `badge`; `hold` hides new comments), `AUTO_APPROVE_HOURS` (optional, default 48), `COMMENTS` (`off` switches comments off), `PASSKEY_DOMAIN` (only on a second site under the same domain: the test site has `test.postagile.net`), `MAIL_DOMAIN`, `ENV_LABEL` (`preview`, `test`; unset on the live site), `GOOGLE_CLIENT_ID` (turns Google sign-in on), `OIDC_EXTRA` (optional), `LINKEDIN_CLIENT_ID` and the secret `LINKEDIN_CLIENT_SECRET` (together they turn reader sign-in on) | the functions |
 
 The functions deploy with the site on every push (Pages reads `functions/` at the repository
 root). The mailer Worker and the database tables do not: after changing `worker/mailer.js`
@@ -152,7 +152,10 @@ The test site. `https://test.postagile.net` is a second Cloudflare Pages project
 site, and builds no previews. It has its own database (`postagile-comments-test`), its own
 `MOD_SECRET`, the same Turnstile widget and mailer, and `ENV_LABEL=test`, which puts a
 "test site" label in a corner of the page and `[test]` in the subject of its emails. Its
-moderation page is `https://test.postagile.net/admin/`, with its own passkeys and people.
+moderation page is `https://test.postagile.net/admin/`, with its own passkeys and people. Its
+variable `PASSKEY_DOMAIN=test.postagile.net` keeps those passkeys apart from the live site's:
+without it both sites would ask a device for a passkey for `postagile.net`, and the newer one
+would replace the older.
 `site/_headers` keeps the test site and all `pages.dev` addresses out of search engines.
 Work that is not on `main` yet is tried on the branch previews of the live project, which use
 `postagile-comments-preview`.
