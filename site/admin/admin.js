@@ -296,9 +296,9 @@ const peopleView = () => {
   return [out];
 };
 
-const LOG = { approve: 'approved', restore: 'restored', remove: 'removed', reply: 'replied', edit: 'edited a reply', delete: 'deleted for good', settings: 'changed a setting', 'person.add': 'added a person', 'person.change': 'changed a person', 'person.remove': 'removed a person', 'person.link': 'made a setup link', 'passkey.add': 'added a passkey', 'passkey.remove': 'removed a passkey', 'signin.link': 'signed in with a link' };
+const LOG = { approve: 'approved', restore: 'restored', remove: 'removed', reply: 'replied', edit: 'edited a reply', delete: 'deleted for good', settings: 'changed a setting', 'share.mark': 'marked as shared', 'share.unmark': 'took back a shared mark', 'share.withdraw': 'withdrew a consent', 'person.add': 'added a person', 'person.change': 'changed a person', 'person.remove': 'removed a person', 'person.link': 'made a setup link', 'passkey.add': 'added a passkey', 'passkey.remove': 'removed a passkey', 'signin.link': 'signed in with a link' };
 const logView = () => [D.log.length ? el('div', { class: 'scroll' }, el('table', { class: 'cards' }, el('thead', {}, el('tr', {}, ['When', 'Who', 'What', 'Detail'].map((t) => el('th', {}, t)))),
-  el('tbody', {}, D.log.map((l) => el('tr', {}, el('td', {}, when(l.at)), el('td', { 'data-l': 'Who' }, l.user_name), el('td', { 'data-l': 'What' }, LOG[l.action] || l.action), el('td', {}, l.detail))))))
+  el('tbody', {}, D.log.map((l) => el('tr', {}, el('td', {}, when(l.at)), el('td', { 'data-l': 'Who' }, l.user_name), el('td', { 'data-l': 'What' }, LOG[l.action] || l.action), el('td', {}, l.action === 'settings' ? l.target + ': ' + l.detail : l.detail))))))
   : el('p', { class: 'empty' }, 'Nothing has been done here yet.')];
 
 const youView = () => {
@@ -307,6 +307,15 @@ const youView = () => {
   const choice = (value, title, text) => el('label', { class: 'choice' },
     el('input', { type: 'radio', name: 'mod', value, checked: D.moderation === value, disabled: !can('settings'), on: { change: (e) => run(null, m1, async () => { await api('settings', { moderation: e.target.value }); await reload(); }) } }),
     el('span', {}, el('b', {}, title), text));
+  /* the switch for the whole feature on this site; the test site and the live site each have their own */
+  const m0 = el('p', { class: 'msg', role: 'status' });
+  const sw = (value, title, text) => el('label', { class: 'choice' },
+    el('input', { type: 'radio', name: 'onoff', value, checked: (D.commentsOn ? 'on' : 'off') === value, disabled: !can('settings'), on: { change: (e) => run(null, m0, async () => { await api('settings', { comments: e.target.value }); await reload(); }) } }),
+    el('span', {}, el('b', {}, title), text));
+  out.push(el('h2', {}, 'Comments on ' + location.hostname), el('div', { class: 'box' },
+    sw('on', 'On', 'Readers can vote and comment, and highlights and invitations show.'),
+    sw('off', 'Off', 'No highlights, thumbs, comments or invitations on the site. Stored comments are kept, and this page keeps working.'),
+    el('p', { class: 'quiet' }, 'This switch is for ' + location.hostname + ' only.' + (can('settings') ? ' A change shows on the site within a minute.' : ' Only an admin can change it.')), m0));
   out.push(el('h2', {}, 'New comments'), el('div', { class: 'box' },
     choice('badge', 'Show them at once with a "Waiting for approval" badge', 'A comment is approved automatically after ' + D.hours + ' hours unless someone approves or removes it first.'),
     choice('hold', 'Hide them until someone approves them', 'Nothing is approved automatically. Use this during a wave of unwanted comments.'),

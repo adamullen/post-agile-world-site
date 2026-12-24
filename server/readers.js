@@ -32,7 +32,7 @@
 //         every address the site is served on.
 // Output: redirects, JSON and two cookies: __Host-pa_li (state, 10 minutes) and __Host-pa_reader
 //         (session, 30 days, HttpOnly). readerSession() tells functions/api/comments.js who is signed in.
-import { json, clean, newId, sameToken } from './lib.js';
+import { json, clean, newId, sameToken, commentsOn } from './lib.js';
 
 const SESSION = '__Host-pa_reader', STATE = '__Host-pa_li';
 const DAYS = 30;
@@ -83,7 +83,8 @@ const redirect = (location, cookies = []) => {
 export async function handle({ request, env }) {
   const url = new URL(request.url);
   const route = url.pathname.replace(/\/+$/, '').replace(/^\/api\/auth\/?/, '');
-  const on = linkedinOn(env) && !!env.DB;
+  // no sign-in while comments are switched off on this deployment
+  const on = linkedinOn(env) && !!env.DB && (await commentsOn(env));
   try {
     if (request.method === 'GET' && route === 'me') {
       const me = on ? await readerSession(request, env) : null;

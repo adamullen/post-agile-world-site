@@ -8,6 +8,8 @@
 #           - the comment styles before the last </style>,
 #           - the comment script inside the page script, just before the router starts,
 #           - an invitation in the head of the reader and one sentence in the home page's book band.
+#             Both are hidden until the page learns that comments are switched on for the site it
+#             is served from (class cm-on on <html>, set by comments.js).
 #         The step stops with an error if a place it writes to has changed, so a silent miss is not possible.
 import os, sys
 BK = os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +36,7 @@ put(LEAD, LEAD + INVITE, 'the reader invitation')
 
 # one sentence in the home page band that points to the book
 HOME = 'with its notes, its tables and its Monday-morning moves.</p>'
-put(HOME, HOME[:-4] + ' Select any passage to give it a thumbs up or down, or to comment on it. Every comment goes to the author.</p>', 'the home invitation')
+put(HOME, HOME[:-4] + '<span class="cm-home"> Select any passage to give it a thumbs up or down, or to comment on it. Every comment goes to the author.</span></p>', 'the home invitation')
 
 open(P, 'w').write(s)
 print('comments added', len(s))

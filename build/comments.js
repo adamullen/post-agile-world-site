@@ -24,6 +24,11 @@
            sessionStorage and is put back when the reader returns with ?signin=… in the address.
            GET /api/auth/me says who is signed in; POST /api/auth/signout ends it. While sign-in
            is switched off, the form has an optional name field, and an empty one means Anonymous.
+   On/off  each deployment decides at run time whether comments are on (the live site has them off
+           for now, the test site on). The page asks once, on any view; only when the answer is yes
+           does <html> get the class cm-on, which shows the invitations, and do highlights and the
+           toolbar appear. A deployment that names itself (label in the answer: test, preview) gets
+           a small label in a corner, so nobody mistakes it for the live site.
    Thumbs  every visible comment and reply has its own thumbs up and down (POST /api/votes with
            the comment's id); this browser's choices sit in localStorage next to the passage votes.
    Injected into the page script by build/comments.py. */
@@ -114,9 +119,11 @@ const render=()=>{unpaint('mark.cmk:not(.draft)',true);rb.querySelectorAll('.cm-
   if(h2&&count){const p=document.createElement('p');p.className='cm-count cm-skip';
    p.innerHTML='<button type="button" data-ch="'+h(id)+'">'+plural(count)+' on this chapter</button>';h2.insertAdjacentElement('afterend',p);}});};
 
+/* the corner label of a site that is not the live one; its name comes from the deployment (ENV_LABEL: test, preview) */
+const label=t=>{if(!t||document.querySelector('.cm-test'))return;const tag=document.createElement('div');tag.className='cm-test';tag.textContent=String(t).slice(0,20)+' site';document.body.appendChild(tag);};
 const load=()=>{if(busy)return Promise.resolve();busy=true;
  return fetch(API,{headers:{accept:'application/json'}}).then(r=>{if(!r.ok)throw 0;return r.json();})
-  .then(d=>{if(d.off)throw 0;pub=d.comments||[];cfg=d.config||cfg;tally.clear();(d.votes||[]).forEach(v=>tally.set(pkey(v),v));ready=true;render();hint();})
+  .then(d=>{label(d.label);if(d.off)throw 0;pub=d.comments||[];cfg=d.config||cfg;tally.clear();(d.votes||[]).forEach(v=>tally.set(pkey(v),v));ready=true;document.documentElement.classList.add('cm-on');render();hint();})
   .then(()=>cfg.linkedin?fetch(AUTH+'me',{cache:'no-store'}).then(r=>r.json()).then(d=>{me=d.reader||null;}).catch(()=>{}):0)
   .catch(()=>{ready=false;}).finally(()=>{busy=false;});};
 
@@ -321,7 +328,8 @@ const resume=()=>{const u=new URL(location.href);u.searchParams.delete('signin')
  m.textContent=ok?'Signed in as '+me.name+'. Your comment is not posted yet.':signin==='cancelled'?'The LinkedIn sign-in was cancelled. You can still post anonymously.':'The LinkedIn sign-in did not work. You can still post anonymously, or try again.';
  m.classList.toggle('bad',!ok);};
 let started=false;
-const start=()=>{if(started||!(want||signin||view.classList.contains('on')))return;started=true;
+/* asked on every view, because the home page carries an invitation too */
+const start=()=>{if(started)return;started=true;
  load().then(()=>{if(signin){setTimeout(resume,400);return;}const t=want&&threads.get(want);if(!t)return;
   if(location.hash.slice(1)!==t.chapter&&!location.hash.startsWith('#book-'))location.hash=t.chapter;
   else if(!view.classList.contains('on'))location.hash=t.chapter;
