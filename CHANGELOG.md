@@ -142,3 +142,59 @@ history, including the work done before the repository existed.
   `test.postagile.net`). Output: `relyingParty` in `server/admin.js` uses it before `MAIL_DOMAIN`.
   The live site has no such variable and behaves as before.
 
+- **Reader badges (the public half).** Need: Adam asked for a badge system for readers who take
+  part, kept apart from this repository so that the rules cannot be read here and gamed. Input:
+  the id each browser already keeps for its thumbs; a private badge service bound to the Pages
+  project as `BADGES`. Output: `functions/api/badges.js`, a pass-through to that service;
+  `build/badges.py` (with `badges.css` and `badges.js`) as the last build step, which draws a
+  "Your badges" line under the invitation in the reader, a panel of earned and still-to-earn
+  badges, a notice for a new badge and small marks after commenters' names; the "Reader badges"
+  section of the README. Which badges exist, their names and how they are earned come from the
+  service and are not in this repository. Without the binding nothing shows.
+  Problem space: a reward has to be seen where the reader is and when it is earned; this
+  repository is public and its script is shipped to every visitor, so nothing here may say what a
+  badge means; readers have no accounts; the book must keep working when the badge service does
+  not; the comments script belongs to other work and must not be edited for this.
+  Approach: the page draws from data only (a name, one line, one of eight shapes, one of three
+  tiers), so a new badge needs no change here; the reader is the id the browser already keeps
+  for thumbs, read and never created by the badge script; `/api/badges` is a door with nothing
+  behind it, connected to the private Worker by a Cloudflare service binding, so that Worker
+  needs no web address; every failure turns into "show no badges"; the marks next to names are
+  added from outside the comments panel, found by `data-c` and re-added after each redraw.
+- **Comments at length in the badge files.** Need: Adam asked (23 Dec) for verbose comments that
+  set out the problem space and the approach followed, retroactively and for every edit from now
+  on, without a record of discarded attempts. Input: the four badge files as merged so far.
+  Output: each file's docblock gains "Problem space" and "Approach"; each block of code in
+  `build/badges.js`, `build/badges.css`, `build/badges.py` and `functions/api/badges.js` carries
+  its own problem and approach; the README states the rule; `site/index.html` rebuilt (it carries
+  the script and styles with their comments). No code changed: with the comments stripped, the
+  four files are identical to the previous commit.
+- **Badge marks next to a name keep up, 24 Dec.** Need: after main gained the rule that a new
+  comment is shown at once with a "Waiting for approval" tag, the walk-through of the badges on a
+  local copy showed the marks next to a commenter's name going stale: they were drawn once per
+  comment and never again while the panel stayed open. Input: the answer of `/api/badges?comments=1`,
+  which the page already fetches again after the reader's own action. Output: `build/badges.js`
+  (`decorate`) redraws a comment's marks when the latest answer lists different badges for it, and
+  removes them when it lists none; `site/index.html` rebuilt.
+
+  Problem space: the marks are added to a panel that another script draws, and a
+  MutationObserver repeats the pass after every change to the panel, including the changes this
+  script makes itself. "Skip a comment that already has marks" kept that from looping, but it
+  also meant a comment could never show a newer set. Approach: each set of marks records which
+  badges it shows (`data-b`). A pass skips a comment whose record equals the latest answer and
+  replaces the marks of one whose record differs, so the observer still comes to rest after one
+  extra pass. Checked in a browser against a local copy of the site and the badge service: one
+  mark while the comment waited, two after it was approved and counted, no errors from the page.
+- **Badges keep quiet where comments are off, 24 Dec.** Need: comments can now be switched off
+  per site, and are off on the live site for now. With them off a reader has no thumbs and no
+  comment form, so the "Your badges" line would invite people to something they cannot do. Input:
+  the class `cm-on` that `build/comments.js` puts on `<html>` only where comments are on. Output:
+  one rule in `build/badges.css` that keeps the "Your badges" line and the new-badge notice hidden
+  without that class; `site/index.html` rebuilt.
+
+  Problem space: the badges script and the comments script are separate and neither calls the
+  other, yet the badges only make sense where the comments are available. Approach: use the
+  signal the comments script already gives to its own invitations rather than add a second
+  switch. The panel and the marks next to names need no rule, because they can only be reached
+  through that line, the notice or a comment. Checked in a browser on a local copy with comments
+  switched off and on.

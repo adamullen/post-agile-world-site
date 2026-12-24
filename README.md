@@ -29,6 +29,9 @@ forwards to the domain.
   Archivo + Inter). Drop it from `make.sh` to get the navy look back.
 - `build/comments.py` – adds reader comments and thumbs to the page: it injects
   `build/comments.css` and `build/comments.js` and the invitations. Runs after `signal.py`.
+- `build/badges.py` – adds reader badges to the page: it injects `build/badges.css` and
+  `build/badges.js`. Runs after `comments.py`. Drawing code only, see "Reader badges".
+- `functions/api/badges.js` – the door to the private badge service; it passes requests through.
 - `functions/api/` – the server half of reader comments, run by Cloudflare Pages Functions:
   `comments.js` (read and post comments), `votes.js` (thumbs up and down on passages and on
   comments), `moderate.js` (the approval page opened from the comment emails),
@@ -45,6 +48,14 @@ forwards to the domain.
 
 Each script opens with a docblock stating its need, input and output; commit messages
 describe each change the same way.
+
+From 23 December 2026 every edit is also commented at length (Adam's rule): the file's docblock
+adds a "Problem space" (what makes this part hard, what it has to hold up against) and an
+"Approach" (what the code does about each point, and why), and each block of code that is not
+obvious carries its own short "Problem" and "Approach". Comments describe the approach that is
+in the code; they are not a history of what was tried. Commit messages and `CHANGELOG.md`
+entries follow the same form. The badge files (`build/badges.*`, `functions/api/badges.js`) are
+written this way throughout.
 
 ## Build
 
@@ -257,6 +268,33 @@ change). To switch the page off, delete `functions/admin/` and `site/admin/`.
 
 Local test: as for comments; add a `[[services]]` binding `MAILER` to see the sign-in mail, and
 an `OIDC_EXTRA` entry pointing at a test provider to try a federated sign-in.
+
+## Reader badges
+
+Need: readers who take part (thumbs, comments, replies) earn badges, shown to them and next to
+their name on their comments. The badge system is kept apart from this repository on purpose:
+if the rules could be read here, they could be played to.
+
+What is here is the public half only:
+
+- `build/badges.js` and `build/badges.css` draw what the service returns: a "Your badges" line
+  under the invitation in the reader, a panel, a notice for a new badge, and small marks after
+  commenters' names. The script knows a handful of shapes and three colour tiers, nothing else.
+- `functions/api/badges.js` passes `GET /api/badges` to the service through the Pages service
+  binding `BADGES` and returns its answer.
+
+What is not here: which badges exist, what they are called, how they are earned, and the checks
+against gaming. That is a private Worker with its own database, in a private repository. A reader
+is the id their browser already keeps for thumbs (`pa-voter` in localStorage); comments carry the
+same id to the server, and it is never sent to other browsers.
+
+| What | Name | Used by |
+|---|---|---|
+| Service binding | `BADGES` (the private Worker; a separate one for preview deployments) | `functions/api/badges.js` |
+
+Without the binding, or when the service does not answer, the page shows no badges and
+everything else works as before. To switch badges off, remove the binding, or remove the
+`python3 build/badges.py` line from `make.sh` and rebuild.
 
 ## Revert the restyle
 
