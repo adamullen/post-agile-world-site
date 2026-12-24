@@ -1,7 +1,8 @@
 -- schema.sql: the tables behind reader comments and thumbs.
 -- Need:   comments and votes have to outlive a page view and be shared by all readers.
 -- Input:  run once on each Cloudflare D1 database (postagile-comments, postagile-comments-preview).
--- Output: tables comments, passages and votes, and the tables of the moderation page at the end.
+-- Output: tables comments, passages and votes, the tables of the moderation page, and at the end
+--         the tables for readers who sign in with LinkedIn.
 --         Every statement is safe to run again.
 --
 -- Reader comments on passages of the book. One row per comment.
@@ -24,10 +25,22 @@ CREATE TABLE IF NOT EXISTS comments (
   reader     TEXT NOT NULL DEFAULT '',   -- random id kept in the reader's browser (the same one votes carry as voter); never sent to browsers
   mailed     INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
-  decided_at TEXT
+  decided_at TEXT,
+  share      INTEGER NOT NULL DEFAULT 0, -- 1 the writer ticked "I consent to my comment being shared on social media"; never sent to browsers
+  shared_at  TEXT NOT NULL DEFAULT '',   -- when the owner marked it as shared (moderation page, tab Social); '' not shared yet
+  shared_note TEXT NOT NULL DEFAULT '',  -- where it was shared, in the owner's words
+  via        TEXT NOT NULL DEFAULT '',   -- how the writer was identified: '' a typed name or anonymous | linkedin signed in with LinkedIn
+  account    TEXT NOT NULL DEFAULT ''    -- readers.id when via is set; never sent to browsers
 );
--- A database created before 23 December 2026 lacks the reader column. Run this once on it (it fails
--- harmlessly if the column is there):  ALTER TABLE comments ADD COLUMN reader TEXT NOT NULL DEFAULT '';
+-- A database created before 23 December 2026 lacks the reader column, and one created before
+-- 24 December 2026 lacks the last five columns. Run the missing ones once (each fails harmlessly if
+-- the column is there):
+--   ALTER TABLE comments ADD COLUMN reader TEXT NOT NULL DEFAULT '';
+--   ALTER TABLE comments ADD COLUMN share INTEGER NOT NULL DEFAULT 0;
+--   ALTER TABLE comments ADD COLUMN shared_at TEXT NOT NULL DEFAULT '';
+--   ALTER TABLE comments ADD COLUMN shared_note TEXT NOT NULL DEFAULT '';
+--   ALTER TABLE comments ADD COLUMN via TEXT NOT NULL DEFAULT '';
+--   ALTER TABLE comments ADD COLUMN account TEXT NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS comments_status ON comments (status, created_at);
 CREATE INDEX IF NOT EXISTS comments_thread ON comments (thread);
 CREATE INDEX IF NOT EXISTS comments_ip ON comments (ip_hash, created_at);
@@ -50,6 +63,17 @@ CREATE TABLE IF NOT EXISTS votes (
   PRIMARY KEY (key, voter)
 );
 CREATE INDEX IF NOT EXISTS votes_ip ON votes (ip_hash, created_at);
+-- Thumbs up and down on comments and replies (Adam, 23 December 2026: "Allow the comments and
+-- replies to be voted on as well"). Kept apart from table votes so the passage totals stay what they were.
+CREATE TABLE IF NOT EXISTS comment_votes (
+  comment    TEXT NOT NULL,               -- comments.id
+  voter      TEXT NOT NULL,               -- the same browser id as votes.voter, one vote per comment
+  value      INTEGER NOT NULL,            -- 1 thumbs up, -1 thumbs down
+  ip_hash    TEXT NOT NULL DEFAULT '',    -- daily-salted hash, for rate limits only
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (comment, voter)
+);
+CREATE INDEX IF NOT EXISTS comment_votes_ip ON comment_votes (ip_hash, created_at);
 
 -- The moderation page (/admin/, server/admin.js). Added 23 December 2026.
 -- Need:   Adam asked for a private page to moderate comments, signed in with a passkey or a
@@ -116,3 +140,25 @@ CREATE TABLE IF NOT EXISTS admin_log (
   target     TEXT NOT NULL DEFAULT '',    -- comment id or person id
   detail     TEXT NOT NULL DEFAULT ''
 );
+
+-- Readers who sign in to comment under their own name (server/readers.js). Added 24 December 2026.
+-- Need:   Adam asked that people comment either anonymously or with their LinkedIn account.
+-- Output: one row per LinkedIn member who signed in, and one per signed-in browser. Only the
+--         member's id at LinkedIn and their name are kept: no email, no picture, no access token.
+CREATE TABLE IF NOT EXISTS readers (
+  id         TEXT PRIMARY KEY,
+  provider   TEXT NOT NULL,               -- linkedin
+  sub        TEXT NOT NULL,               -- the member's id as that provider reports it to this site
+  name       TEXT NOT NULL,               -- shown next to their comments
+  created_at TEXT NOT NULL,
+  seen_at    TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS readers_sub ON readers (provider, sub);
+-- Signed-in reader browsers. Only a hash of the cookie's value is stored.
+CREATE TABLE IF NOT EXISTS reader_sessions (
+  hash       TEXT PRIMARY KEY,
+  reader_id  TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS comments_share ON comments (share, status);

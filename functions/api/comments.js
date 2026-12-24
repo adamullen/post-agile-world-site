@@ -3,30 +3,47 @@
 //
 // Need:   Adam asked (2026-12-23) that visitors can highlight a passage of the book and comment on
 //         it in public, and that each comment reaches his Gmail with a tag for sorting and quarantining.
+//         Later the same day he asked for three more things, all handled here:
+//         a checkbox "I consent to my comment being shared on social media" whose answer is kept
+//         (share); comments either anonymous or under the writer's LinkedIn account (as, via); and
+//         thumbs up and down on comments and replies (up, down; the votes arrive at functions/api/votes.js).
+// Who wrote it: when LinkedIn sign-in is switched on (server/readers.js), a comment is either
+//         "Anonymous" or carries the name LinkedIn reports for the signed-in reader; a typed name is
+//         not taken, so nobody can pass as someone else next to the LinkedIn mark. While it is
+//         switched off, the name field is optional and an empty one is stored as "Anonymous".
 // Input:  GET   nothing.
-//         POST  JSON { name, body, email?, reader?, turnstile?, website? } plus either
+//         POST  JSON { body, name?, email?, share?, as?, reader?, turnstile?, website? } plus either
 //               { chapter, place, quote, prefix, suffix } for a new passage, or { thread } for a reply.
+//               "share": true is the ticked consent box; "as": "linkedin" asks for the signed-in
+//               reader's name (the reader session cookie proves who that is);
 //               "website" is a trap field hidden from people; "turnstile" is Cloudflare's person check;
 //               "reader" is the random id this browser also sends with its votes (stored, never returned).
 // Output: GET   JSON { comments: [visible comments; waiting: 1 marks one that still carries the
-//               "Waiting for approval" badge], votes: [thumbs per passage],
-//               config: { turnstile, moderation: "badge" | "hold", hours } }
-//         POST  JSON { ok, id, status: "waiting" (visible with the badge) | "pending" (hidden), at }
+//               "Waiting for approval" badge; via: "linkedin" marks a signed-in writer; up and down
+//               are the thumbs on the comment], votes: [thumbs per passage],
+//               config: { turnstile, moderation: "badge" | "hold", hours, linkedin: is sign-in on } }
+//               The consent answer, emails and ids of readers are never part of it.
+//         POST  JSON { ok, id, name, via, status: "waiting" (visible with the badge) | "pending" (hidden), at }
 //               or { error, field? }.
 //               The comment is stored in D1 (server/schema.sql) and an email goes to the site owner
 //               (server/lib.js notify): tagged postagile-comment, or postagile-quarantine when it looks like spam.
 import { LIMITS, json, clean, newId, hmac, suspicion, verifyTurnstile, notify, moderationMode, autoHours, autoCutoff, settle } from '../../server/lib.js';
+import { linkedinOn, readerSession } from '../../server/readers.js';
 
-const PUBLIC_COLS = 'c.id, c.thread, c.chapter, c.quote, c.prefix, c.suffix, c.name, c.body, c.author, c.created_at AS at';
+export const ANON = 'Anonymous';
+
+const PUBLIC_COLS = `c.id, c.thread, c.chapter, c.quote, c.prefix, c.suffix, c.name, c.body, c.author, c.via, c.created_at AS at,
+  (SELECT COUNT(*) FROM comment_votes v WHERE v.comment = c.id AND v.value = 1) AS up,
+  (SELECT COUNT(*) FROM comment_votes v WHERE v.comment = c.id AND v.value = -1) AS down`;
 
 // Which stored states a reader may see: approved comments, and in "badge" mode waiting ones too.
 const visible = (mode) => (mode === 'badge' ? "('public','pending')" : "('public')");
 
 export async function onRequestGet({ env, waitUntil }) {
   const turnstile = env.TURNSTILE_SECRET && env.TURNSTILE_SITEKEY ? env.TURNSTILE_SITEKEY : null;
-  if (!env.DB) return json({ comments: [], votes: [], config: { turnstile, moderation: 'hold', hours: autoHours(env) }, off: true });
+  if (!env.DB) return json({ comments: [], votes: [], config: { turnstile, moderation: 'hold', hours: autoHours(env), linkedin: false }, off: true });
   const mode = await moderationMode(env);
-  const config = { turnstile, moderation: mode, hours: autoHours(env) };
+  const config = { turnstile, moderation: mode, hours: autoHours(env), linkedin: linkedinOn(env) };
   const vis = visible(mode), cut = autoCutoff(env);
   // a reply is visible only while the comment that opened its thread is visible
   const { results } = await env.DB.prepare(
@@ -36,6 +53,10 @@ export async function onRequestGet({ env, waitUntil }) {
   let overdue = false;
   const comments = results.map(({ st, ...c }) => {
     if (st === 'pending') { if (c.at > cut) c.waiting = 1; else overdue = true; }
+    // keep the list small: most comments have no mark and no thumbs
+    if (!c.via) delete c.via;
+    if (!c.up) delete c.up;
+    if (!c.down) delete c.down;
     return c;
   });
   // a waiting comment has passed the limit: it already reads as approved above; record it too
@@ -60,12 +81,22 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (!b || typeof b !== 'object') return json({ error: 'The comment did not arrive in one piece. Try again.' }, 400);
 
   // a field people cannot see: only a script fills it in
-  if (clean(b.website, 200)) return json({ ok: true, id: newId(), status: 'pending' });
+  if (clean(b.website, 200)) return json({ ok: true, id: newId(), name: ANON, via: '', status: 'pending' });
 
-  const name = clean(b.name, LIMITS.name);
+  // Who it is from: the signed-in LinkedIn name, a typed name (only while LinkedIn sign-in is off), or nobody.
+  let name = ANON, via = '', account = '';
+  if (b.as === 'linkedin') {
+    const me = linkedinOn(env) ? await readerSession(request, env) : null;
+    if (!me) return json({ error: 'Your LinkedIn sign-in has ended. Sign in again, or post anonymously.', field: 'as', signedOut: true }, 401);
+    name = me.name; via = me.provider; account = me.id;
+  } else if (!linkedinOn(env)) {
+    const typed = clean(b.name, LIMITS.name);
+    if (typed.length === 1) return json({ error: 'That name is too short. Leave the field empty to stay anonymous.', field: 'name' }, 400);
+    if (typed) name = typed;
+  }
+  const share = b.share === true ? 1 : 0;
   const email = clean(b.email, LIMITS.email).toLowerCase();
   const body = clean(b.body, LIMITS.body, true);
-  if (name.length < 2) return json({ error: 'Add your name.', field: 'name' }, 400);
   if (body.length < 2) return json({ error: 'Write a comment first.', field: 'body' }, 400);
   if (email && !/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(email)) return json({ error: 'That email address does not look right. It is optional, so you can also leave it out.', field: 'email' }, 400);
 
@@ -115,14 +146,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const status = flags.length ? 'quarantined' : 'pending';
   const shown = status === 'pending' && mode === 'badge';
   const created = now.toISOString();
-  const c = { id, thread, chapter, place, quote, prefix, suffix, name, email, body, status, shown, flags: flags.join(', '), created_at: created };
+  const c = { id, thread, chapter, place, quote, prefix, suffix, name, email, body, status, shown, share, via, flags: flags.join(', '), created_at: created };
 
   await env.DB.prepare(
-    `INSERT INTO comments (id, thread, chapter, place, quote, prefix, suffix, name, email, body, status, flags, ip_hash, reader, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).bind(id, thread, chapter, place, quote, prefix, suffix, name, email, body, status, c.flags, ipHash, reader, created).run();
+    `INSERT INTO comments (id, thread, chapter, place, quote, prefix, suffix, name, email, body, status, flags, ip_hash, reader, created_at, share, via, account)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(id, thread, chapter, place, quote, prefix, suffix, name, email, body, status, c.flags, ipHash, reader, created, share, via, account).run();
 
   waitUntil(notify(env, url.origin, c));
   // a quarantined comment looks like any other waiting comment to the person who sent it
-  return json({ ok: true, id, status: shown ? 'waiting' : 'pending', at: created });
+  return json({ ok: true, id, name, via, status: shown ? 'waiting' : 'pending', at: created });
 }

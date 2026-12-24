@@ -363,8 +363,10 @@ footer{background:var(--paper);border-top:var(--border-thin) solid var(--ink)}
            so the rules also hold without it.
    Output: styles for mark.cmk (highlight), .cm-b (the count badge after a highlight), .cm-pop (the
            toolbar at a selection), .cmp (the panel), .cm-votes (the thumbs in the panel), .cm-count
-           (count under a chapter title), .cm-invite (the invitation in the reader head) and
-           .cm-hint (the one-time pointer at the bottom of the screen).
+           (count under a chapter title), .cm-invite (the invitation in the reader head),
+           .cm-hint (the one-time pointer at the bottom of the screen), .cm-cv (the thumbs on a
+           single comment), .cm-tag.li (the LinkedIn mark next to a name), .cm-as (the choice
+           between a LinkedIn name and Anonymous) and .cm-check (the consent box).
    Injected into the page styles by build/comments.py. */
 .cm-invite{display:flex;gap:var(--space-3,12px);align-items:flex-start;max-width:70ch;margin:var(--space-5,28px) 0 var(--space-4,20px);padding:var(--space-3,12px) var(--space-4,20px);border:2px solid var(--ink,#111);border-left-width:6px;font-size:17px;line-height:1.45}
 .cm-invite b{font-family:var(--font-display,Archivo,Arial,sans-serif);font-weight:900}
@@ -436,6 +438,25 @@ footer{background:var(--paper);border-top:var(--border-thin) solid var(--ink)}
 .cm-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .cm-ts:empty{display:none}
 @media(max-width:760px){.cmp{top:auto;left:0;width:100%;max-height:82vh;border-left:0;border-top:6px solid var(--ink,#111)}.cm-invite{font-size:16px}}
+/* thumbs on a single comment or reply, smaller than the passage thumbs above them */
+.cm-cv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.cm-cv button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:2px solid var(--hairline,#d9d9d2);border-radius:0;background:transparent;color:var(--ink,#111);font:700 13.5px/1 var(--font-sans,Inter,Arial,sans-serif);cursor:pointer}
+.cm-cv button:hover{border-color:var(--ink,#111)}
+.cm-cv button[aria-pressed=true]{background:var(--ink,#111);border-color:var(--ink,#111);color:var(--on-ink,#fafaf7)}
+.cm-cv button[disabled]{opacity:.6;cursor:default}
+.cm-cv svg{width:15px;height:15px}
+.cm-cv .cm-msg{font-size:13.5px;min-height:0;margin:0}
+/* the mark next to a name that came from a LinkedIn sign-in */
+.cm-tag.li{background:transparent;color:var(--ink,#111);border:2px solid var(--ink,#111);padding:1px 5px}
+/* "Comment as" (LinkedIn name or Anonymous) and the consent box in the form */
+.cm-as{border:0;margin:0;padding:0;min-width:0;display:grid;gap:8px}
+.cm-as legend{font-weight:700;font-size:14.5px;padding:0;margin-bottom:6px}
+.cm-form .cm-as label,.cm-form label.cm-check{display:flex;align-items:center;gap:10px;font-weight:400;font-size:15px;line-height:1.4}
+.cm-form label.cm-check{align-items:flex-start}
+.cm-form .cm-as label span,.cm-form label.cm-check span{color:var(--ink,#111)}
+.cm-form input[type=radio],.cm-form input[type=checkbox]{flex:none;width:22px;height:22px;padding:0;margin:0;accent-color:var(--ink,#111)}
+.cm-as .btn{justify-self:start}
+.cm-as .cm-lo{justify-self:start;border:0;border-bottom:2px solid var(--ink,#111);background:none;padding:0;color:var(--ink,#111);font:700 13.5px/1.4 var(--font-sans,Inter,Arial,sans-serif);cursor:pointer}
 @media print{.cm-pop,.cmp,.cm-count,.cm-invite,.cm-hint,.cm-b{display:none!important}.rbody mark.cmk{background:none;border:0}}
 /* /COMMENTS-CSS */
 /* BADGES-CSS
@@ -1941,11 +1962,23 @@ if(mb&&mn){const setOpen=o=>{mn.classList.toggle('open',o);mb.setAttribute('aria
            to this reader only: comments of theirs that are hidden for now, and which way this reader
            voted. A new comment is shown to everyone with a "Waiting for approval" badge until it is
            approved (Adam's rule, 23 December 2026); each comment's <li> carries data-c="<comment id>".
+   Added 24 December 2026, each at Adam's request:
+   Consent  every comment form has the unticked box "I consent to my comment being shared on social
+           media"; its answer travels as share and is kept on the server for the author alone.
+   Who     a comment is anonymous or carries the reader's LinkedIn name. While the site has LinkedIn
+           sign-in switched on (config.linkedin), the form offers those two and no typed name. The
+           sign-in is a full-page trip to LinkedIn (GET /api/auth/linkedin/start), because popups
+           fail inside LinkedIn's own in-app browser; the half-written comment waits in
+           sessionStorage and is put back when the reader returns with ?signin=… in the address.
+           GET /api/auth/me says who is signed in; POST /api/auth/signout ends it. While sign-in
+           is switched off, the form has an optional name field, and an empty one means Anonymous.
+   Thumbs  every visible comment and reply has its own thumbs up and down (POST /api/votes with
+           the comment's id); this browser's choices sit in localStorage next to the passage votes.
    Injected into the page script by build/comments.py. */
 (()=>{
 const rb=document.querySelector('#v-read .rbody');if(!rb)return;
 const API='/api/comments',SKIP='.notes,.rnav,.fnpop,a.fnref,.cm-skip',BLOCK='p,li,td,th,h2,h3,.ck';
-const VOTES='/api/votes',MAXQ=1200,CTX=40,MINE='pa-comments-mine',WHO='pa-comments-who',MYV='pa-votes',VID='pa-voter',HINT='pa-comments-hint';
+const VOTES='/api/votes',MAXQ=1200,CTX=40,MINE='pa-comments-mine',WHO='pa-comments-who',MYV='pa-votes',VID='pa-voter',HINT='pa-comments-hint',DRAFT='pa-comments-draft',AUTH='/api/auth/';
 const h=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const day=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
@@ -1959,7 +1992,7 @@ const pkey=t=>t.chapter+'\n'+t.quote;
 const tally=new Map();     /* chapter + quote -> {chapter,quote,prefix,suffix,up,down} */
 const myVote=t=>ls.get(MYV,{})[pkey(t)]||0;
 const counts=t=>tally.get(pkey(t))||{up:0,down:0};
-let cfg={turnstile:null,moderation:'hold',hours:48},ready=false,busy=false,pub=[];
+let cfg={turnstile:null,moderation:'hold',hours:48,linkedin:false},ready=false,busy=false,pub=[],me=null; /* me: {name} when signed in with LinkedIn */
 const threads=new Map();   /* passage id -> {id,chapter,quote,prefix,suffix,items,pos,pending}; the id is the first comment's id, or v<n> for a passage with votes only */
 
 /* ---- a chapter as one run of text, with every character mapped back to its text node ---- */
@@ -2007,7 +2040,7 @@ const mine=()=>{const now=Date.now(),ids=new Set(pub.map(c=>c.id));
 const build=()=>{threads.clear();
  const add=(c,pending)=>{let t=threads.get(c.thread);
   if(!t){if(c.thread!==c.id)return;t={id:c.id,chapter:c.chapter,quote:c.quote,prefix:c.prefix||'',suffix:c.suffix||'',items:[],pos:-1,pending:!!pending};threads.set(t.id,t);}
-  t.items.push({id:c.id,name:c.name,body:c.body,author:+c.author||0,at:c.at,pending:!!pending,waiting:!!c.waiting});};
+  t.items.push({id:c.id,name:c.name,body:c.body,author:+c.author||0,at:c.at,pending:!!pending,waiting:!!c.waiting,via:c.via||'',up:+c.up||0,down:+c.down||0});};
  pub.filter(c=>c.thread===c.id).forEach(c=>add(c));pub.filter(c=>c.thread!==c.id).forEach(c=>add(c));
  const own=mine();own.filter(c=>c.thread===c.id).forEach(c=>add(c,true));own.filter(c=>c.thread!==c.id).forEach(c=>add(c,true));
  const seen=new Set([...threads.values()].map(pkey));let i=0;
@@ -2032,6 +2065,7 @@ const render=()=>{unpaint('mark.cmk:not(.draft)',true);rb.querySelectorAll('.cm-
 const load=()=>{if(busy)return Promise.resolve();busy=true;
  return fetch(API,{headers:{accept:'application/json'}}).then(r=>{if(!r.ok)throw 0;return r.json();})
   .then(d=>{if(d.off)throw 0;pub=d.comments||[];cfg=d.config||cfg;tally.clear();(d.votes||[]).forEach(v=>tally.set(pkey(v),v));ready=true;render();hint();})
+  .then(()=>cfg.linkedin?fetch(AUTH+'me',{cache:'no-store'}).then(r=>r.json()).then(d=>{me=d.reader||null;}).catch(()=>{}):0)
   .catch(()=>{ready=false;}).finally(()=>{busy=false;});};
 
 /* ---- the panel ---- */
@@ -2045,12 +2079,22 @@ const open=(html,from)=>{if(panel.hidden)back=from||document.activeElement;
  panel.innerHTML='<div class="cm-head"><span class="cm-k">Comments</span><button type="button" class="cm-x">Close</button></div>'+html;
  panel.hidden=false;panel.scrollTop=0;};
 const WAIT='<span class="cm-tag wait">Waiting for approval</span>';
-const itemHtml=c=>'<li class="cm-item'+(c.author===1?' by-author':'')+(c.pending||c.waiting?' pend':'')+'" data-c="'+h(c.id)+'"><p class="cm-by"><b>'+h(c.name)+'</b>'+(c.author===1?' <span class="cm-tag">Author</span>':c.author?' <span class="cm-tag">Moderator</span>':'')+(c.at?' · '+day(c.at):'')+'</p><p class="cm-body">'+h(c.body)+'</p>'+(c.pending?'<p class="cm-wait">'+WAIT+' Only you can see this for now.</p>':c.waiting?'<p class="cm-wait">'+WAIT+'</p>':'')+'</li>';
-const fine=()=>(cfg.moderation==='badge'?'Your name and comment appear on this page right away, marked as waiting for approval until the author has looked at them.':'Your name and comment appear on this page once the author has approved them.')+' Your email is never shown. It is only there so the author can write back. To have a comment taken down, write to <a href="mailto:adam@postagile.net">adam@postagile.net</a>.';
+/* thumbs on one comment or reply; the <li> around them carries the comment's id */
+const thumbs=c=>{const m=ls.get(MYV,{})['c:'+c.id]||0;
+ return '<div class="cm-cv"><button type="button" data-cv="1" aria-pressed="'+(m===1)+'" aria-label="Thumbs up for this comment, '+c.up+' so far">'+UP+'<span>'+c.up+'</span></button><button type="button" data-cv="-1" aria-pressed="'+(m===-1)+'" aria-label="Thumbs down for this comment, '+c.down+' so far">'+DOWN+'<span>'+c.down+'</span></button><span class="cm-msg" role="status" aria-live="polite"></span></div>';};
+const LI=' <span class="cm-tag li" title="Signed in with LinkedIn">LinkedIn</span>';
+const itemHtml=c=>'<li class="cm-item'+(c.author===1?' by-author':'')+(c.pending||c.waiting?' pend':'')+'" data-c="'+h(c.id)+'"><p class="cm-by"><b>'+h(c.name)+'</b>'+(c.author===1?' <span class="cm-tag">Author</span>':c.author?' <span class="cm-tag">Moderator</span>':c.via==='linkedin'?LI:'')+(c.at?' · '+day(c.at):'')+'</p><p class="cm-body">'+h(c.body)+'</p>'+(c.pending?'<p class="cm-wait">'+WAIT+' Only you can see this for now.</p>':c.waiting?'<p class="cm-wait">'+WAIT+'</p>':'')+(c.pending?'':thumbs(c))+'</li>';
+const fine=()=>(cfg.moderation==='badge'?'Your comment appears on this page right away, marked as waiting for approval until the author has looked at it.':'Your comment appears on this page once the author has approved it.')+' Your email is never shown. It is only there so the author can write back. If you tick the box, the author may quote your comment in posts on social media, under the name shown with it.'+(cfg.linkedin?' From LinkedIn this site keeps your name and nothing else, and it posts nothing there.':'')+' To have a comment taken down or to take your consent back, write to <a href="mailto:adam@postagile.net">adam@postagile.net</a>.';
+/* who the comment is from: LinkedIn name or Anonymous when sign-in is on, an optional typed name when it is off */
+const idHtml=who=>{
+ if(!cfg.linkedin)return '<label>Name <span>optional, leave it empty to stay anonymous</span><input name="name" maxlength="60" autocomplete="name" value="'+h(who.name||'')+'"></label>';
+ if(me)return '<fieldset class="cm-as"><legend>Comment as</legend><label><input type="radio" name="as" value="linkedin"'+(who.as==='anon'?'':' checked')+'><span>'+h(me.name)+LI+'</span></label><label><input type="radio" name="as" value="anon"'+(who.as==='anon'?' checked':'')+'><span>Anonymous</span></label><button type="button" class="cm-lo">Sign out of LinkedIn</button></fieldset>';
+ return '<fieldset class="cm-as"><legend>Comment as</legend><label><input type="radio" name="as" value="anon" checked><span>Anonymous</span></label><button type="button" class="btn sec cm-li">Sign in with LinkedIn to use your name</button></fieldset>';};
 const formHtml=label=>{const who=ls.get(WHO,{});
  return '<form class="cm-form" novalidate><label>'+label+'<textarea name="body" rows="5" maxlength="3000" required></textarea></label>'
- +'<label>Name<input name="name" maxlength="60" autocomplete="name" required value="'+h(who.name||'')+'"></label>'
+ +idHtml(who)
  +'<label>Email <span>optional</span><input name="email" type="email" maxlength="200" autocomplete="email" value="'+h(who.email||'')+'"></label>'
+ +'<label class="cm-check"><input type="checkbox" name="share"><span>I consent to my comment being shared on social media.</span></label>'
  +'<div class="cm-hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>'
  +'<div class="cm-ts"></div><p class="cm-fine">'+fine()+'</p>'
  +'<button class="btn" type="submit">Post comment</button><p class="cm-msg" role="status" aria-live="polite"></p></form>';};
@@ -2073,6 +2117,25 @@ const viewThread=(id,from)=>{const t=threads.get(id);if(!t)return;
   +(live?'<div class="cm-acts"><button type="button" class="btn sec cm-reply" data-t="'+h(id)+'">Reply</button><button type="button" class="cm-link" data-t="'+h(id)+'">Copy a link to this thread</button></div><div class="cm-slot"></div>'
     :t.items.length?'':'<div class="cm-acts"><button type="button" class="btn sec cm-new" data-t="'+h(id)+'">Comment on this passage</button></div>'),from);
  lit(id);panel.querySelector('.cm-x').focus({preventScroll:true});};
+/* a thumb on a comment or reply: id is the comment's, box the .cm-cv row; the same thumb twice takes the vote back */
+const cvote=(id,val,box)=>{const k='c:'+id,value=(ls.get(MYV,{})[k]||0)===val?0:val,msg=box.querySelector('.cm-msg'),bs=box.querySelectorAll('button'),lock=on=>bs.forEach(x=>x.disabled=on);
+ lock(true);msg.textContent='';
+ fetch(VOTES,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({comment:id,value,voter:reader()})})
+  .then(r=>r.json().then(d=>({ok:r.ok,d})).catch(()=>({ok:false,d:{}})))
+  .then(({ok,d})=>{lock(false);if(!ok||!d.ok){msg.textContent=d.error||'That vote did not go through. Try again in a moment.';return;}
+   const m=ls.get(MYV,{});if(value)m[k]=value;else delete m[k];ls.set(MYV,m);
+   const c=pub.find(x=>x.id===id);if(c){c.up=d.up;c.down=d.down;}
+   threads.forEach(t=>t.items.forEach(it=>{if(it.id===id){it.up=d.up;it.down=d.down;}}));
+   bs[0].setAttribute('aria-pressed',value===1);bs[0].querySelector('span').textContent=d.up;bs[0].setAttribute('aria-label','Thumbs up for this comment, '+d.up+' so far');
+   bs[1].setAttribute('aria-pressed',value===-1);bs[1].querySelector('span').textContent=d.down;bs[1].setAttribute('aria-label','Thumbs down for this comment, '+d.down+' so far');})
+  .catch(()=>{lock(false);msg.textContent='That vote did not go through. Check your connection and try again.';});};
+/* LinkedIn sign-in leaves the page: keep what the reader has written so far, then go */
+const toLinkedIn=form=>{const tid=form.dataset.thread||'',t=tid&&threads.get(tid),d={body:form.elements.body.value,email:form.elements.email.value,share:form.elements.share.checked,thread:tid,at:Date.now()};
+ if(!tid&&draft)d.a={chapter:draft.chapter,quote:draft.quote,prefix:draft.prefix,suffix:draft.suffix};
+ try{sessionStorage.setItem(DRAFT,JSON.stringify(d));}catch(e){}
+ const u=new URL(location.href);u.searchParams.delete('signin');u.searchParams.delete('comment');
+ const ch=t?t.chapter:draft?draft.chapter:'';
+ location.href=AUTH+'linkedin/start?back='+encodeURIComponent(u.pathname+u.search+(ch?'#'+ch:u.hash));};
 const byKey=a=>[...threads.values()].find(t=>t.chapter===a.chapter&&t.quote===a.quote);
 /* a thumb: a is a passage {chapter,quote,prefix,suffix}; the same thumb twice takes the vote back */
 const reader=()=>{let who=ls.get(VID,'');if(!/^[a-f0-9]{16}$/.test(who)){who=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');ls.set(VID,who);}return who;};
@@ -2098,10 +2161,12 @@ const send=form=>{const msg=form.querySelector('.cm-msg'),btn=form.querySelector
  const f=n=>form.elements[n].value.trim(),say=(t,bad)=>{msg.textContent=t;msg.classList.toggle('bad',!!bad);};
  const tid=form.dataset.thread||'',a=draft;
  if(f('body').length<2){say('Write a comment first.',1);form.elements.body.focus();return;}
- if(f('name').length<2){say('Add your name.',1);form.elements.name.focus();return;}
+ const nameEl=form.elements.name,typed=nameEl?nameEl.value.trim():'',asEl=form.elements.as,as=asEl?(asEl.value==='linkedin'&&me?'linkedin':'anon'):'';
+ if(typed.length===1){say('That name is too short. Leave the field empty to stay anonymous.',1);nameEl.focus();return;}
  if(!tid&&!a){say('Select a passage in the book first.',1);return;}
  if(cfg.turnstile&&!form._tok){say('Still checking that you are a person. Try again in a moment.',1);return;}
- const data={name:f('name'),email:f('email'),body:f('body'),website:form.elements.website.value,turnstile:form._tok||'',reader:reader()};
+ const data={email:f('email'),body:f('body'),share:form.elements.share.checked,website:form.elements.website.value,turnstile:form._tok||'',reader:reader()};
+ if(as==='linkedin')data.as='linkedin';else if(nameEl)data.name=typed;
  if(tid)data.thread=tid;else{const k=a.ch.querySelector('.ck'),h2=a.ch.querySelector('h2');
   Object.assign(data,{chapter:a.chapter,place:((k?k.textContent+': ':'')+(h2?h2.textContent:'')).slice(0,160),quote:a.quote,prefix:a.prefix,suffix:a.suffix});}
  btn.disabled=true;say('Sending…');
@@ -2109,16 +2174,21 @@ const send=form=>{const msg=form.querySelector('.cm-msg'),btn=form.querySelector
   .then(r=>r.json().then(d=>({ok:r.ok,d})).catch(()=>({ok:false,d:{}})))
   .then(({ok,d})=>{if(!ok||!d.ok){btn.disabled=false;say(d.error||'That did not go through. Try again in a moment.',1);
     if(form._ts!==undefined&&window.turnstile){form._tok='';window.turnstile.reset(form._ts);}
-    if(d.field&&form.elements[d.field])form.elements[d.field].focus();return;}
-   ls.set(WHO,{name:data.name,email:data.email});
+    if(d.signedOut){me=null;const box=form.querySelector('.cm-as');if(box)box.outerHTML=idHtml({});}
+    const fld=d.field&&form.elements[d.field];if(fld&&fld.focus)fld.focus();return;}
+   ls.set(WHO,{name:typed,email:data.email,as});
    const t=tid?threads.get(tid):null;
-   const rec={id:d.id,thread:tid||d.id,chapter:t?t.chapter:data.chapter,quote:t?t.quote:data.quote,prefix:t?t.prefix:data.prefix,suffix:t?t.suffix:data.suffix,name:data.name,body:data.body,at:d.at||new Date().toISOString()};
+   const rec={id:d.id,thread:tid||d.id,chapter:t?t.chapter:data.chapter,quote:t?t.quote:data.quote,prefix:t?t.prefix:data.prefix,suffix:t?t.suffix:data.suffix,name:d.name||typed||'Anonymous',via:d.via||'',body:data.body,at:d.at||new Date().toISOString()};
    const after=()=>{unpaint('mark.cmk.draft');draft=null;render();viewThread(rec.thread);};
    if(d.status==='waiting'){rec.waiting=1;pub.push(rec);after();}else if(d.status==='public'){pub.push(rec);after();}else{ls.set(MINE,ls.get(MINE,[]).concat(rec));after();}})
   .catch(()=>{btn.disabled=false;say('That did not go through. Check your connection and try again.',1);});};
 
 panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.classList.contains('cm-x'))close();
+ else if(b.dataset.cv){const li=b.closest('.cm-item');if(li)cvote(li.dataset.c,+b.dataset.cv,b.closest('.cm-cv'));}
+ else if(b.classList.contains('cm-li'))toLinkedIn(b.closest('form'));
+ else if(b.classList.contains('cm-lo')){const box=b.closest('.cm-as');b.disabled=true;
+  fetch(AUTH+'signout',{method:'POST'}).catch(()=>{}).then(()=>{me=null;if(document.contains(box))box.outerHTML=idHtml({});});}
  else if(b.dataset.v){const box=b.closest('.cm-votes'),t=threads.get(box.dataset.t),msg=box.querySelector('.cm-msg');
   if(t){box.querySelectorAll('button').forEach(x=>x.disabled=true);vote(t,+b.dataset.v,m=>{msg.textContent=m;msg.classList.add('bad');box.querySelectorAll('button').forEach(x=>x.disabled=false);});}}
  else if(b.classList.contains('cm-new')){const t=threads.get(b.dataset.t),ch=t&&document.getElementById(t.chapter);
@@ -2183,10 +2253,24 @@ tip.querySelector('button').addEventListener('click',()=>{ls.set(HINT,1);hint();
 function hint(){tip.hidden=!(ready&&!ls.get(HINT,0)&&document.getElementById('v-read').classList.contains('on'));}
 
 /* ---- start when the reader is on screen; ?comment=<id> opens that thread ---- */
-const view=document.getElementById('v-read'),want=new URLSearchParams(location.search).get('comment');
+const view=document.getElementById('v-read'),want=new URLSearchParams(location.search).get('comment'),signin=new URLSearchParams(location.search).get('signin');
+/* back from LinkedIn (?signin=linkedin | cancelled | failed | off): tidy the address, reopen the form and put the draft back */
+const resume=()=>{const u=new URL(location.href);u.searchParams.delete('signin');history.replaceState(null,'',u.pathname+u.search+u.hash);
+ let d=null;try{d=JSON.parse(sessionStorage.getItem(DRAFT));sessionStorage.removeItem(DRAFT);}catch(e){}
+ if(!d||Date.now()-d.at>36e5)return;
+ let form=null;
+ if(d.thread&&threads.get(d.thread)){const mk=jump(d.thread);viewThread(d.thread,mk||undefined);const rp=panel.querySelector('.cm-reply');if(rp){rp.click();form=panel.querySelector('.cm-slot form');}}
+ else if(d.a){const ch=document.getElementById(d.a.chapter),pos=ch?locate(model(ch),d.a):-1;
+  if(pos>=0){viewCompose({ch,chapter:d.a.chapter,s:pos,e:pos+d.a.quote.length,quote:d.a.quote,prefix:d.a.prefix,suffix:d.a.suffix});form=panel.querySelector('form');
+   const mk=rb.querySelector('mark.cmk.draft');if(mk)mk.scrollIntoView({block:'center'});}}
+ if(!form)return;
+ form.elements.body.value=d.body||'';form.elements.email.value=d.email||'';form.elements.share.checked=!!d.share;
+ const ok=signin==='linkedin'&&me,m=form.querySelector('.cm-msg');
+ m.textContent=ok?'Signed in as '+me.name+'. Your comment is not posted yet.':signin==='cancelled'?'The LinkedIn sign-in was cancelled. You can still post anonymously.':'The LinkedIn sign-in did not work. You can still post anonymously, or try again.';
+ m.classList.toggle('bad',!ok);};
 let started=false;
-const start=()=>{if(started||!(want||view.classList.contains('on')))return;started=true;
- load().then(()=>{const t=want&&threads.get(want);if(!t)return;
+const start=()=>{if(started||!(want||signin||view.classList.contains('on')))return;started=true;
+ load().then(()=>{if(signin){setTimeout(resume,400);return;}const t=want&&threads.get(want);if(!t)return;
   if(location.hash.slice(1)!==t.chapter&&!location.hash.startsWith('#book-'))location.hash=t.chapter;
   else if(!view.classList.contains('on'))location.hash=t.chapter;
   setTimeout(()=>{const mk=jump(t.id);viewThread(t.id,mk||undefined);},400);});};

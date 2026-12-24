@@ -33,12 +33,14 @@ forwards to the domain.
   `build/badges.js`. Runs after `comments.py`. Drawing code only, see "Reader badges".
 - `functions/api/badges.js` – the door to the private badge service; it passes requests through.
 - `functions/api/` – the server half of reader comments, run by Cloudflare Pages Functions:
-  `comments.js` (read and post comments), `votes.js` (thumbs up and down),
-  `moderate.js` (the approval page opened from the comment emails).
+  `comments.js` (read and post comments), `votes.js` (thumbs up and down on passages and on
+  comments), `moderate.js` (the approval page opened from the comment emails),
+  `auth/[[path]].js` (reader sign-in with LinkedIn; all logic is in `server/readers.js`).
 - `functions/admin/api/` – the requests of the moderation page; all logic is in `server/admin.js`.
 - `site/admin/` – the moderation page itself (shell, script, styles); `site/_headers` sets its security headers.
 - `server/lib.js` – code the functions share (cleaning input, spam checks, signing, the email notice).
 - `server/admin.js` – sign-in (passkeys, one-time links, Google) and roles for the moderation page.
+- `server/readers.js` – sign-in for readers who comment under their LinkedIn name.
 - `server/schema.sql` – the tables of the comments database (Cloudflare D1).
 - `worker/mailer.js` – the small Worker that sends the comment emails.
 - `make.sh` – runs the whole chain and checks the page scripts parse.
@@ -83,7 +85,9 @@ How it runs:
    with votes or comments stay highlighted for everyone; clicking one opens a panel with the
    thumbs, the comments and a reply form (`build/comments.js`).
 2. `POST /api/votes` stores a thumb. One vote per browser and passage, rate-limited per network.
-   Votes need no approval and send no email.
+   Votes need no approval and send no email. Every visible comment and reply has thumbs of its
+   own (same endpoint with the comment's id, table `comment_votes`); the browser that wrote a
+   comment cannot vote on it.
 3. `POST /api/comments` stores a comment in D1 and emails the author through `worker/mailer.js`.
    - Normal comment: sender `comments@postagile.net`, subject starts `[postagile-comment]`.
    - Suspected spam (several links, spam wording, repeated text): stored as quarantined, sender
@@ -106,6 +110,15 @@ How it runs:
 7. A passage is stored as its text plus about 40 characters before and after, so highlights
    survive edits elsewhere in the chapter. If the passage itself is reworded, its comments stay
    listed under the chapter title and its votes are hidden.
+8. Who a comment is from (Adam, 23 December 2026: "either comment anonymously or with their
+   LinkedIn account"). With LinkedIn sign-in switched on, the form offers "Anonymous" or the
+   reader's LinkedIn name and takes no typed name; such a name carries a "LinkedIn" mark.
+   LinkedIn states that this sign-in does not verify identities, so the site never says
+   "verified". While sign-in is switched off, the name field is optional and an empty one is
+   stored as "Anonymous". Details in "Reader sign-in with LinkedIn" below.
+9. Consent for social media. Every form has the unticked box "I consent to my comment being
+   shared on social media". The answer is stored in `comments.share`, named in the email notice
+   and never sent to browsers. It is managed on the moderation page (tab Social, next section).
 
 Cloudflare setup (account-side, not created by a push):
 
@@ -115,7 +128,7 @@ Cloudflare setup (account-side, not created by a push):
 | D1 database | `postagile-comments-preview` | preview deployments, binding `DB` |
 | Worker | `postagile-mailer` (`worker/mailer.js`, bindings `EMAIL` send_email and `TO_ADDRESS`) | service binding `MAILER` |
 | Turnstile widget | `postagile.net comments` | `TURNSTILE_SITEKEY`, `TURNSTILE_SECRET` |
-| Pages variables | `MOD_SECRET`, `MODERATION` (unset or `badge`; `hold` hides new comments), `AUTO_APPROVE_HOURS` (optional, default 48), `MAIL_DOMAIN`, `ENV_LABEL` (preview only), `GOOGLE_CLIENT_ID` (turns Google sign-in on), `OIDC_EXTRA` (optional) | the functions |
+| Pages variables | `MOD_SECRET`, `MODERATION` (unset or `badge`; `hold` hides new comments), `AUTO_APPROVE_HOURS` (optional, default 48), `MAIL_DOMAIN`, `ENV_LABEL` (preview only), `GOOGLE_CLIENT_ID` (turns Google sign-in on), `OIDC_EXTRA` (optional), `LINKEDIN_CLIENT_ID` and the secret `LINKEDIN_CLIENT_SECRET` (together they turn reader sign-in on) | the functions |
 
 The functions deploy with the site on every push (Pages reads `functions/` at the repository
 root). The mailer Worker and the database tables do not: after changing `worker/mailer.js`
@@ -125,6 +138,32 @@ and rebuild; stored comments stay in the database.
 
 Local test: `npx wrangler pages dev site` from a folder with a `wrangler.toml` that binds a
 local D1 database as `DB` and sets `MOD_SECRET`; without `MAILER` no email is sent.
+
+### Reader sign-in with LinkedIn
+
+Need: readers arrive from LinkedIn posts; one click on the account they are already signed in to
+puts their own name on a comment.
+
+How: LinkedIn offers OpenID Connect as the authorization code flow only, so the exchange runs on
+the server with the app's client secret (`server/readers.js`, requests under `/api/auth/`).
+"Sign in with LinkedIn" in the comment form is a full-page trip: `linkedin/start` sets a
+10-minute state cookie and sends the browser to LinkedIn with the scope `openid profile`;
+`linkedin/callback` checks the state, exchanges the code, reads the member's id and name from
+LinkedIn's userinfo endpoint and sets a 30-day session cookie (`__Host-pa_reader`, HttpOnly,
+SameSite=Lax; only its hash is stored). The half-written comment waits in the browser's
+sessionStorage and is put back on return. Kept from LinkedIn: the member id LinkedIn issues for
+this app and the name (tables `readers`, `reader_sessions`). No email, no picture, no token.
+Nothing is posted to LinkedIn.
+
+Setup: a LinkedIn developer app attached to a LinkedIn Page, with the product "Sign In with
+LinkedIn using OpenID Connect" and these authorized redirect URLs:
+`https://www.postagile.net/api/auth/linkedin/callback` and
+`https://postagile.net/api/auth/linkedin/callback`. Its client id goes into the Pages variable
+`LINKEDIN_CLIENT_ID`, its client secret into the Pages secret `LINKEDIN_CLIENT_SECRET`. Until
+both exist the sign-in is off and the form falls back to the optional name field.
+
+Local test: point `LINKEDIN_AUTH_URL`, `LINKEDIN_TOKEN_URL` and `LINKEDIN_USERINFO_URL` at a
+stand-in that answers like LinkedIn.
 
 ## Moderation page
 
@@ -161,10 +200,36 @@ What each role may do (authorization, `CAN` in `server/admin.js`):
 | See commenters' email addresses | yes | no |
 | Edit staff replies, delete for good | yes | no |
 | Change settings, manage people, read the log | yes | no |
+| Social tab: see who consented to sharing, mark as shared, withdraw a consent | yes | no |
 
 The person with id `owner` is the site owner: always an admin, cannot be removed or locked out.
 Every change is written to `admin_log` with who made it. Sessions last 30 days (24 hours after a
 link) in an HttpOnly, SameSite=Strict cookie; only a hash of it is stored.
+
+Sharing on social media (tab Social, admins only). Need: Adam asked for the consent checkbox and
+"a simple back end system for managing it", private to him, usable on the web and from his
+Claude sessions. The tab lists approved comments whose writers ticked the box ("Ready to share")
+and those already marked ("Shared"). Per comment: "Copy for a post" (the comment, the name or
+"A reader", and the passage, as plain text without a link), "Copy link", "Mark as shared" with
+a note on where, "Not shared after all", and "Withdraw consent" when a writer changes their
+mind. A consent cannot be switched on here; only the writer's own tick does that. Every action
+is in the log.
+
+The same from the database (for a session with access to the Cloudflare account; table
+`comments` in `postagile-comments`):
+
+```sql
+-- who agreed, and what is ready to share
+SELECT id, name, via, place, quote, body, created_at FROM comments
+ WHERE share = 1 AND status = 'public' AND shared_at = '' ORDER BY created_at;
+-- mark one as shared (and write the same to the log the page shows)
+UPDATE comments SET shared_at = strftime('%Y-%m-%dT%H:%M:%fZ','now'), shared_note = 'LinkedIn post, 7 January' WHERE id = '<id>' AND share = 1 AND status = 'public';
+INSERT INTO admin_log (at, user_id, user_name, action, target, detail)
+ VALUES (strftime('%Y-%m-%dT%H:%M:%fZ','now'), 'owner', 'Adam Mullen (Claude session)', 'share.mark', '<id>', 'LinkedIn post, 7 January');
+-- take the mark back, or withdraw a consent
+UPDATE comments SET shared_at = '', shared_note = '' WHERE id = '<id>';
+UPDATE comments SET share = 0 WHERE id = '<id>';
+```
 
 Setup: the tables are at the end of `server/schema.sql` (run it on both D1 databases after a
 change). To switch the page off, delete `functions/admin/` and `site/admin/`.
