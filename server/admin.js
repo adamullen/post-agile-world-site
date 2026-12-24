@@ -26,7 +26,7 @@
 //   federated   an OpenID Connect provider (Google) vouches for an email address; that address has
 //               to belong to an active person on the list. No client secret is needed: the provider
 //               returns a signed ID token to the page, and the signature is checked here.
-import { LIMITS, json, esc, clean, newId, moderationMode, autoHours, settle } from './lib.js';
+import { LIMITS, json, esc, clean, newId, moderationMode, autoHours, settle, commentsOn } from './lib.js';
 
 // What each role may do. A new role is one more line here.
 export const CAN = {
@@ -58,9 +58,15 @@ const bad = (error, status = 400, extra = {}) => json({ error, ...extra }, statu
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 // The passkeys belong to the site's own domain, so one works on postagile.net and www.postagile.net.
+// Problem: a device keeps one passkey per domain and person. A second deployment under the same
+// domain with its own database (the test site, test.postagile.net) would ask for a passkey for
+// "postagile.net" and "owner" too, and the device would put it in place of the live site's passkey,
+// which the live database then no longer knows. Approach: such a deployment names its own passkey
+// domain in PASSKEY_DOMAIN (the test site: test.postagile.net), so its passkeys are separate ones.
+// Input: the request's host, PASSKEY_DOMAIN, else MAIL_DOMAIN. Output: { id, origin } for WebAuthn.
 function relyingParty(request, env) {
   const url = new URL(request.url);
-  const domain = (env.MAIL_DOMAIN || 'postagile.net').toLowerCase();
+  const domain = (env.PASSKEY_DOMAIN || env.MAIL_DOMAIN || 'postagile.net').toLowerCase();
   const host = url.hostname.toLowerCase();
   return { id: host === domain || host.endsWith('.' + domain) ? domain : host, origin: url.origin };
 }
@@ -388,7 +394,7 @@ async function data(env, me) {
        GROUP BY p.key ORDER BY COUNT(*) DESC, p.created_at DESC LIMIT 100`),
     env.DB.prepare('SELECT id, name, created_at, last_used FROM admin_passkeys WHERE user_id = ? ORDER BY created_at').bind(me.id),
   ]);
-  const out = { comments: comments.results, votes: votes.results, passkeys: keys.results, moderation: mode, hours: autoHours(env), authorName: env.AUTHOR_NAME || 'Adam Mullen' };
+  const out = { comments: comments.results, votes: votes.results, passkeys: keys.results, moderation: mode, commentsOn: await commentsOn(env), site: env.ENV_LABEL || '', hours: autoHours(env), authorName: env.AUTHOR_NAME || 'Adam Mullen' };
   if (can(me, 'people'))
     out.people = (await env.DB.prepare(
       `SELECT u.id, u.name, u.email, u.role, u.active, u.created_at, u.last_seen,
@@ -560,9 +566,11 @@ async function personRemove(env, me, b) {
 // ----- settings and signing out -----
 async function saveSettings(env, me, b) {
   if (!can(me, 'settings')) return bad('Your role does not allow that.', 403);
-  if (b.moderation !== 'badge' && b.moderation !== 'hold') return bad('Pick one of the two.', 400);
-  await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('moderation', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(b.moderation).run();
-  await log(env, me, 'settings', 'moderation', b.moderation);
+  // two settings, one per request: how new comments are treated, and whether the feature is on at all
+  const key = b.comments !== undefined ? 'comments' : 'moderation', value = b[key];
+  if (key === 'comments' ? value !== 'on' && value !== 'off' : value !== 'badge' && value !== 'hold') return bad('Pick one of the two.', 400);
+  await env.DB.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').bind(key, value).run();
+  await log(env, me, 'settings', key, value);
   return json({ ok: true });
 }
 async function signOut(env, me, b) {

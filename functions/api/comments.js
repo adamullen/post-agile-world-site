@@ -22,12 +22,14 @@
 //               "Waiting for approval" badge; via: "linkedin" marks a signed-in writer; up and down
 //               are the thumbs on the comment], votes: [thumbs per passage],
 //               config: { turnstile, moderation: "badge" | "hold", hours, linkedin: is sign-in on } }
+//               When comments are switched off on this deployment: { comments: [], votes: [], off: true }.
+//               label is the deployment's ENV_LABEL ("test", "preview"; empty on the live site).
 //               The consent answer, emails and ids of readers are never part of it.
 //         POST  JSON { ok, id, name, via, status: "waiting" (visible with the badge) | "pending" (hidden), at }
 //               or { error, field? }.
 //               The comment is stored in D1 (server/schema.sql) and an email goes to the site owner
 //               (server/lib.js notify): tagged postagile-comment, or postagile-quarantine when it looks like spam.
-import { LIMITS, json, clean, newId, hmac, suspicion, verifyTurnstile, notify, moderationMode, autoHours, autoCutoff, settle } from '../../server/lib.js';
+import { LIMITS, json, clean, newId, hmac, suspicion, verifyTurnstile, notify, moderationMode, autoHours, autoCutoff, settle, commentsOn } from '../../server/lib.js';
 import { linkedinOn, readerSession } from '../../server/readers.js';
 
 export const ANON = 'Anonymous';
@@ -41,7 +43,10 @@ const visible = (mode) => (mode === 'badge' ? "('public','pending')" : "('public
 
 export async function onRequestGet({ env, waitUntil }) {
   const turnstile = env.TURNSTILE_SECRET && env.TURNSTILE_SITEKEY ? env.TURNSTILE_SITEKEY : null;
-  if (!env.DB) return json({ comments: [], votes: [], config: { turnstile, moderation: 'hold', hours: autoHours(env), linkedin: false }, off: true });
+  // off: true tells the page to show no highlights, no toolbar and no invitations (server/lib.js commentsOn)
+  const label = env.ENV_LABEL || ''; // "test", "preview": the page shows it in a corner; empty on the live site
+  const off = () => json({ comments: [], votes: [], config: { turnstile: null, moderation: 'hold', hours: autoHours(env), linkedin: false }, off: true, label }, 200, { 'cache-control': 'public, max-age=60' });
+  if (!env.DB || !(await commentsOn(env))) return off();
   const mode = await moderationMode(env);
   const config = { turnstile, moderation: mode, hours: autoHours(env), linkedin: linkedinOn(env) };
   const vis = visible(mode), cut = autoCutoff(env);
@@ -66,11 +71,11 @@ export async function onRequestGet({ env, waitUntil }) {
     `SELECT p.chapter, p.quote, p.prefix, p.suffix, SUM(v.value = 1) AS up, SUM(v.value = -1) AS down
      FROM passages p JOIN votes v ON v.key = p.key GROUP BY p.key ORDER BY p.created_at LIMIT 3000`
   ).all()).results;
-  return json({ comments, votes, config }, 200, { 'cache-control': 'public, max-age=20' });
+  return json({ comments, votes, config, label }, 200, { 'cache-control': 'public, max-age=20' });
 }
 
 export async function onRequestPost({ request, env, waitUntil }) {
-  if (!env.DB) return json({ error: 'Comments are not switched on yet.' }, 503);
+  if (!env.DB || !(await commentsOn(env))) return json({ error: 'Comments are switched off for now.' }, 503);
   const url = new URL(request.url);
   const origin = request.headers.get('origin');
   if (origin && origin !== url.origin) return json({ error: 'Comments can only be sent from the site itself.' }, 403);

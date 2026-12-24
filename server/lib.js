@@ -18,6 +18,8 @@
 //                      anything but "hold" (default): shown to everyone at once with a "Waiting for
 //                      approval" badge and approved automatically after AUTO_APPROVE_HOURS
 //                      "hold": hidden until someone approves it; nothing is approved automatically
+//   COMMENTS           "off" switches comments and thumbs off on this deployment (the moderation page can
+//                      override it, table settings); anything else, or unset, leaves them on
 //   AUTO_APPROVE_HOURS hours a waiting comment keeps its badge before it counts as approved (default 48)
 //   AUTHOR_NAME        name shown on the author's own replies (default "Adam Mullen")
 //   MAIL_DOMAIN        domain the notices are sent from (default "postagile.net")
@@ -83,6 +85,20 @@ export async function moderationMode(env) {
     if (r && (r.value === 'badge' || r.value === 'hold')) return r.value;
   } catch { /* table not created yet: fall back to the variable */ }
   return env.MODERATION === 'hold' ? 'hold' : 'badge';
+}
+// The switch for the whole feature (Adam, 24 December 2026: comments off on the live site for
+// now, on for a test site). Problem space: every site serves the same static page, so the page
+// cannot carry the answer; it has to come from the deployment at run time. The answer is the row
+// "comments" in table settings ("on" | "off", set on the moderation page or straight in the
+// database), and without that row the variable COMMENTS. When it is off, the functions hand out
+// no comments and take none, and the page shows neither highlights nor invitations. Stored
+// comments stay in the database, and the moderation page keeps working.
+export async function commentsOn(env) {
+  try {
+    const r = await env.DB.prepare("SELECT value FROM settings WHERE key = 'comments'").first();
+    if (r && (r.value === 'on' || r.value === 'off')) return r.value === 'on';
+  } catch { /* table not created yet: fall back to the variable */ }
+  return env.COMMENTS !== 'off';
 }
 export const autoHours = (env) => { const n = Number(env.AUTO_APPROVE_HOURS); return n > 0 && n <= 720 ? n : 48; };
 export const autoCutoff = (env, at = Date.now()) => new Date(at - autoHours(env) * 3600e3).toISOString();

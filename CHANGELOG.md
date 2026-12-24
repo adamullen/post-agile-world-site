@@ -126,6 +126,22 @@ history, including the work done before the repository existed.
   `functions/api/votes.js` takes `{ comment, value, voter }`, `GET /api/comments` carries `up`
   and `down` per comment, the thumbs in the panel, the counts on the moderation page. The
   browser that wrote a comment cannot vote on it; deleting a comment deletes its thumbs.
+- **Switch for comments, and a test site.** Need: Adam asked for a test instance so that QA does
+  not clutter the live site, and for comments to be off on the live site for now. Input: the row
+  `comments` in table `settings` of each deployment's database, or the variable `COMMENTS`; a
+  second Cloudflare Pages project. Output: `commentsOn` in `server/lib.js`, checked by
+  `functions/api/comments.js`, `votes.js` and `server/readers.js`; the switch on the moderation
+  page (Settings); invitations that stay hidden until the page learns comments are on
+  (`build/comments.py`, `comments.css`, `comments.js`); a corner label on deployments that name
+  themselves (`ENV_LABEL`); `noindex` for test.postagile.net and pages.dev addresses in
+  `site/_headers`; the README section "Switching comments on and off, and the test site". The
+  log on the moderation page now names the setting that changed and the sharing actions.
+- **Separate passkeys for the test site.** Need: the test site shares the domain postagile.net
+  with the live site but has its own database; a passkey made on one would have replaced the
+  other's on the same device. Input: the variable `PASSKEY_DOMAIN` (test site:
+  `test.postagile.net`). Output: `relyingParty` in `server/admin.js` uses it before `MAIL_DOMAIN`.
+  The live site has no such variable and behaves as before.
+
 - **Reader badges (the public half).** Need: Adam asked for a badge system for readers who take
   part, kept apart from this repository so that the rules cannot be read here and gamed. Input:
   the id each browser already keeps for its thumbs; a private badge service bound to the Pages
